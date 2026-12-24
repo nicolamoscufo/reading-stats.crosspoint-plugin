@@ -12,12 +12,14 @@ served by the reader's own WebUI.
   monthly history, time of day and weekday distribution, 15 achievements,
   recent sessions and a tappable day detail.
 - **Exports**: complete CSV (summary, daily, monthly, books and all sessions).
-- **On-device reading**: because the plugin API has no dynamic e-ink UI, opening
-  the dashboard automatically writes a paged plain-text stats summary into the
-  plugin's `README.md` (visible on the device at **Home → Plugins → Reading Stats
-  (Offline)**) and a 480x800 2-bit (4 gray levels) BMP at
-  `/images/reading-stats.bmp` (visible at **Browse Files → images**). Both work
-  completely offline on the device; reopen the local dashboard to refresh them.
+- **On-device graphical dashboard**: because the plugin API has no custom dynamic
+  e-ink UI, the plugin renders **4 graphical 480x800 pages** (2-bit, 4 gray levels)
+  to `/images/reading-stats/`: `01-overview.bmp`, `02-calendar.bmp`,
+  `03-books.bmp`, `04-achievements.bmp`. Open `01-overview.bmp` on the device from
+  **Browse Files → images → reading-stats** and swipe left/right through the
+  pages. `/images/reading-stats.bmp` is kept as a page-1 shortcut. The pages are
+  regenerated automatically when the dashboard is opened in the local WebUI and
+  work fully offline.
 - **Bilingual**: Italian and English UI, with automatic language detection and
   a manual toggle.
 
@@ -35,8 +37,11 @@ giorno della settimana, 15 traguardi, ultime sessioni, dettaglio giornaliero al
 tocco, esportazione CSV completa e una scheda immagine 480x800 a 4 livelli di
 grigio salvata in `/images/reading-stats.bmp`.
 
-**Sul Picco**: all'apertura della dashboard il plugin scrive automaticamente un
-riepilogo testuale in `README.md`, visibile direttamente sul display da
-**Home → Plugins → Reading Stats (Offline)**, e aggiorna l'immagine in
-`/images/reading-stats.bmp` (Browse Files → images). Entrambi restano leggibili
-offline; per aggiornarli dopo nuove letture basta riaprire la dashboard locale.
+**Sul Picco**: all'apertura della dashboard il plugin genera automaticamente
+**4 pagine grafiche** 480x800 in `/images/reading-stats/`: `01-overview.bmp`
+(panoramica), `02-calendar.bmp` (calendario e tendenze), `03-books.bmp` (libri),
+`04-achievements.bmp` (attività e traguardi). Apri `01-overview.bmp` da **Browse
+Files → images → reading-stats** e scorri a sinistra/destra per cambiare pagina;
+`/images/reading-stats.bmp` resta come scorciatoia della prima pagina. Le pagine
+si rigenerano automaticamente quando apri la dashboard locale e funzionano
+completamente offline.

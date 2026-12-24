@@ -16,7 +16,7 @@ the session history that CrossPoint already saves on the microSD.
 - **E-ink image**: creates a 480x800 2-bit (4 gray levels) BMP and saves it to
   `/images/reading-stats.bmp`, readable offline on the device from
   **Browse Files → images → reading-stats.bmp**.
-- Italian and English UI (automatic detection + IT/EN toggle).
+- Italian and English UI and on-device pages (automatic detection + IT/EN toggle).
 
 ## Come funziona (Italiano)
 
@@ -33,21 +33,30 @@ the session history that CrossPoint already saves on the microSD.
 ## View stats directly on the reader (offline)
 
 The firmware plugin API does not allow custom dynamic screens on the e-ink
-display, so the plugin uses the two native on-device surfaces:
+display, so the plugin renders a **4-page graphical dashboard** sized for the
+480×800 4-gray screen and stores it on the microSD:
 
-- **Home → Plugins → Reading Stats (Offline)** opens a paged plain-text
-  summary (total, today, streak, books, last 14 days, monthly history,
-  achievements, recent sessions) in the reader's native text viewer. The plugin
-  writes this summary into its own `README.md` automatically whenever you open
-  the dashboard in the local WebUI.
-- **Browse Files → images → reading-stats.bmp** opens a 480×800 2-bit
-  (4 gray levels) summary sheet, also refreshed automatically.
+```text
+/images/reading-stats/
+  01-overview.bmp       totals, today + goal, streak, last 14 days, best session
+  02-calendar.bmp       20-week reading calendar, last 30 days, monthly history
+  03-books.bmp          book cards with progress bars, recent sessions
+  04-achievements.bmp   hour/weekday charts and achievements
+```
 
-Nothing is needed on the device to read them afterwards: both files stay on the
-microSD and work fully offline. To refresh after new reading sessions, open the
-dashboard once from **File Transfer → Join Network** (or **Create Hotspot**);
-it updates the on-device text summary and the image automatically. The button
-**Update files for Picco** forces the update from the browser.
+Open **Browse Files → images → reading-stats → 01-overview.bmp** on the device.
+The reader's image viewer loads the sibling pages: **swipe left/right** (or use
+the side buttons) to move through the four pages. Everything is stored locally
+and works completely offline, with no browser and no Wi-Fi.
+
+The plugin also writes a short pointer into its own `README.md`, so selecting
+**Home → Plugins → Reading Stats (Offline)** tells you where the graphical
+dashboard is; `/images/reading-stats.bmp` is updated with page 1 as a shortcut.
+
+The pages are regenerated automatically whenever you open the dashboard in the
+reader's local WebUI from **File Transfer → Join Network** (or **Create
+Hotspot**). The **Update Picco pages** button forces a refresh from the browser
+and shows previews of all four pages.
 
 ## How to open the dashboard
 
@@ -60,11 +69,12 @@ CrossPoint records a session when you read for at least 10 seconds and turn at
 least one page forward. If no session exists yet, read a few pages and press
 **Refresh**.
 
-## Image and text summary for the Picco
+## Graphical pages for the Picco
 
-Opening the dashboard automatically refreshes both `/images/reading-stats.bmp`
-(480×800, 4 gray levels) and the on-device summary in `README.md`. The
-**Update files for Picco** button forces a refresh and shows a preview.
+Opening the dashboard automatically regenerates the four 480×800 2-bit (4 gray
+levels) pages in `/images/reading-stats/` plus the page-1 shortcut
+`/images/reading-stats.bmp`. The **Update Picco pages** button forces a refresh
+and shows previews of all four pages.
 
 ## Data and privacy
 

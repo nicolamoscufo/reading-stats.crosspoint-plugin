@@ -4,6 +4,23 @@ All notable changes to Reading Stats (Offline) are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.0.2] — 2026-12-24
+
+### Changed
+
+- Replaced the plain-text on-device summary with a **4-page graphical dashboard**
+  rendered for the 480×800 4-gray e-ink screen:
+  `01-overview.bmp`, `02-calendar.bmp`, `03-books.bmp`, `04-achievements.bmp`
+  in `/images/reading-stats/`. Open the first page from **Browse Files → images →
+  reading-stats** and swipe left/right to change page (native image viewer
+  sibling navigation).
+- Graphical pages include cards, charts, heatmap calendar, progress bars,
+  achievement badges and crisp vector typography, in Italian and English.
+- `/images/reading-stats.bmp` is kept as a page-1 shortcut; the plugin README is
+  now a short pointer to the graphical dashboard.
+- Dashboard toolbar button now regenerates all four pages plus the page-1
+  shortcut and shows previews of the four pages.
+
 ## [1.0.1] — 2026-12-24
 
 ### Added

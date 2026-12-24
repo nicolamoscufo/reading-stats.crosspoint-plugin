@@ -563,6 +563,29 @@ button.rs-heat-cell:hover { filter: brightness(0.92); }
 .rs-bmp-text { flex: 1 1 230px; min-width: 0; }
 .rs-bmp-text h3 { margin: 0 0 6px; font-family: Georgia, "Times New Roman", serif; font-size: 19px; }
 .rs-bmp-text p { margin: 7px 0; font-size: 13px; }
+.rs-pages {
+  flex: 1 1 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 4px;
+}
+.rs-pages figure { margin: 0; text-align: center; min-width: 0; }
+.rs-pages img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rs-line);
+  border-radius: 7px;
+  background: #fff;
+}
+.rs-pages figcaption {
+  margin-top: 5px;
+  color: var(--rs-muted);
+  font-size: 10px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
 
 .rs-foot {
   margin-top: 16px;
@@ -584,6 +607,7 @@ button.rs-heat-cell:hover { filter: brightness(0.92); }
   .rs-bars-small { height: 96px; }
   .rs-badges { grid-template-columns: 1fr; }
   .rs-book-mark { flex-basis: 32px; width: 32px; height: 32px; font-size: 16px; }
+  .rs-pages { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rs-session { align-items: flex-start; }
   .rs-heat { gap: 2px; }
   .rs-month-row { grid-template-columns: 96px minmax(0, 1fr) auto; gap: 8px; }

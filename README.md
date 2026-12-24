@@ -11,7 +11,12 @@ served by the reader's own WebUI.
 
 <p align="center">
   <img src="docs/screenshots/dashboard-mobile-en.png" alt="Reading Stats dashboard on mobile (English)" width="300">
-  <img src="docs/screenshots/picco-sheet.png" alt="Offline 480x800 e-ink summary sheet (English)" width="300">
+  <img src="docs/screenshots/picco-01-overview.png" alt="Picco on-device graphical dashboard — overview page" width="300">
+</p>
+<p align="center">
+  <img src="docs/screenshots/picco-02-calendar.png" alt="Picco on-device page 2 — calendar and trends" width="210">
+  <img src="docs/screenshots/picco-03-books.png" alt="Picco on-device page 3 — books" width="210">
+  <img src="docs/screenshots/picco-04-achievements.png" alt="Picco on-device page 4 — achievements" width="210">
 </p>
 <p align="center">
   <img src="docs/screenshots/dashboard-desktop-en.png" alt="Reading Stats dashboard on desktop (English)" width="720">
@@ -35,12 +40,13 @@ served by the reader's own WebUI.
 - **Recent sessions** — latest 8 sessions with date, duration and progress.
 - **Complete CSV export** — summary, daily rows, monthly rows, books and
   **all** sessions (not just the visible ones).
-- **On-device reading (offline)** — on every dashboard open the plugin writes a
-  paged plain-text summary into its installed `README.md`, so **Home → Plugins →
-  Reading Stats (Offline)** shows the stats directly on the e-ink screen in the
-  reader's native text viewer, and refreshes `/images/reading-stats.bmp` (480×800
-  2-bit, 4 gray levels) for **Browse Files → images**. Both stay readable on the
-  Picco with no Wi-Fi and no browser; reopen the local dashboard to refresh.
+- **On-device graphical dashboard (offline)** — on every dashboard open the plugin
+  renders **4 graphical 480×800 pages** (2-bit, 4 gray levels) to
+  `/images/reading-stats/`: **overview**, **calendar & trends**, **books**, and
+  **achievements**, with charts, progress bars, icon badges and vector typography.
+  Open `01-overview.bmp` on the Picco from **Browse Files → images →
+  reading-stats** and **swipe left/right** through the four pages — no browser and
+  no Wi-Fi needed. A page-1 shortcut is kept at `/images/reading-stats.bmp`.
 - **Bilingual IT/EN** — automatic browser-language detection plus a manual
   IT/EN toggle; preference kept in `localStorage`.
 - **Privacy** — zero outbound requests. No `http://`/`https://` URLs in runtime
@@ -80,11 +86,12 @@ page.
   selected language.
 - **Offline:** the plugin is browser-side and works inside the reader's local
   WebUI, including in **Create Hotspot** mode with no Internet connection. The
-  on-device text summary (plugin `README.md`) and the exported BMP are static
-  files on the SD card, readable on the Picco with no browser and no connection.
-  The firmware plugin API has no custom dynamic e-ink screen; the plugin uses the
-  native README viewer and image viewer. Open the local dashboard once after new
-  reading sessions to regenerate both files automatically.
+  four graphical pages in `/images/reading-stats/` are static 2-bit BMPs stored on
+  the SD card, viewable on the Picco with no browser and no connection through the
+  native image viewer (which supports swiping between sibling images). The
+  firmware plugin API has no custom dynamic e-ink screen; these pages are the
+  graphical on-device interface. Open the local dashboard once after new reading
+  sessions to regenerate all four pages automatically.
 - **Storage:** only `localStorage` preferences (language, daily goal, book sort).
   No data is uploaded anywhere.
 
