@@ -12,8 +12,12 @@ served by the reader's own WebUI.
   monthly history, time of day and weekday distribution, 15 achievements,
   recent sessions and a tappable day detail.
 - **Exports**: complete CSV (summary, daily, monthly, books and all sessions).
-- **E-ink image**: generates a 480x800 2-bit (4 gray levels) BMP and saves it to
-  `/images/reading-stats.bmp`, readable offline on the device from Browse Files.
+- **On-device reading**: because the plugin API has no dynamic e-ink UI, opening
+  the dashboard automatically writes a paged plain-text stats summary into the
+  plugin's `README.md` (visible on the device at **Home → Plugins → Reading Stats
+  (Offline)**) and a 480x800 2-bit (4 gray levels) BMP at
+  `/images/reading-stats.bmp` (visible at **Browse Files → images**). Both work
+  completely offline on the device; reopen the local dashboard to refresh them.
 - **Bilingual**: Italian and English UI, with automatic language detection and
   a manual toggle.
 
@@ -29,4 +33,10 @@ consecutivi, libri iniziati/finiti con progresso, grafico ultimi 30 giorni,
 calendario ultime 20 settimane, cronologia mensile, distribuzione per ora e
 giorno della settimana, 15 traguardi, ultime sessioni, dettaglio giornaliero al
 tocco, esportazione CSV completa e una scheda immagine 480x800 a 4 livelli di
-grigio salvata in `/images/reading-stats.bmp` per la lettura offline sul Picco.
+grigio salvata in `/images/reading-stats.bmp`.
+
+**Sul Picco**: all'apertura della dashboard il plugin scrive automaticamente un
+riepilogo testuale in `README.md`, visibile direttamente sul display da
+**Home → Plugins → Reading Stats (Offline)**, e aggiorna l'immagine in
+`/images/reading-stats.bmp` (Browse Files → images). Entrambi restano leggibili
+offline; per aggiornarli dopo nuove letture basta riaprire la dashboard locale.

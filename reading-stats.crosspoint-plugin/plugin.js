@@ -95,8 +95,11 @@ CrossPoint.registerPlugin(async (container, api) => {
       bestDay: 'Migliore giornata',
       bestSession: 'Migliore sessione',
       exportCsv: '⬇ Esporta CSV',
-      saveBmp: '▤ Salva immagine per il Picco',
+      saveBmp: '▤ Aggiorna file per il Picco',
       noDataLeaves: 'Nessun dato lascia il dispositivo',
+      onDeviceHint: 'Sul Picco il riepilogo si apre da Home → Plugins → Reading Stats (Offline); l’immagine è in /images/reading-stats.bmp. Vengono aggiornati automaticamente quando apri questa dashboard.',
+      onDeviceAutoOk: 'Riepilogo e immagine sul Picco aggiornati.',
+      onDeviceAutoError: 'Aggiornamento file sul Picco non riuscito: {msg}',
       csvExported: 'CSV esportato: {name}',
       last30: 'Ultimi 30 giorni',
       last30Sum: '{dur} negli ultimi 30 giorni',
@@ -135,13 +138,13 @@ CrossPoint.registerPlugin(async (container, api) => {
       sessionProgress: '+{pct}%',
       footer: 'Sorgente: {path} · tutto elaborato nel browser, nessun server e nessun account.',
       csvBom: 'Statistiche di lettura',
-      bmpPreparing: 'Genero l’immagine 480×800 per il Picco…',
-      bmpSaved: 'Immagine salvata in {path} — ora è leggibile sul Picco senza connessione.',
+      bmpPreparing: 'Aggiorno riepilogo e immagine per il Picco…',
+      bmpSaved: 'Riepilogo e immagine aggiornati sul Picco.',
       bmpError: 'Errore immagine: {msg}',
       bmpSaveSdError: 'Salvataggio su SD non riuscito: {msg}',
-      bmpReadyTitle: 'Immagine pronta {size}',
-      bmpSavedIn: 'Salvata in {path}.',
-      bmpOpenHint: 'Sul Picco: Browse Files → images → reading-stats.bmp. La scheda resta leggibile offline anche senza Wi-Fi.',
+      bmpReadyTitle: 'File per il Picco aggiornati {size}',
+      bmpSavedIn: 'Immagine salvata in {path} e riepilogo scritto in README.md (visibile da Home → Plugins).',
+      bmpOpenHint: 'Sul Picco: Home → Plugins → Reading Stats (Offline) per il riepilogo testuale; Browse Files → images → reading-stats.bmp per l’immagine. Tutto offline.',
       bmpDownload: 'Scarica anche sul browser',
       bmpPreviewAlt: 'Anteprima scheda statistiche per Picco',
       bmpKicker: 'CROSSPOINT · PICCO',
@@ -206,8 +209,11 @@ CrossPoint.registerPlugin(async (container, api) => {
       bestDay: 'Best day',
       bestSession: 'Best session',
       exportCsv: '⬇ Export CSV',
-      saveBmp: '▤ Save image for Picco',
+      saveBmp: '▤ Update files for Picco',
       noDataLeaves: 'No data leaves the device',
+      onDeviceHint: 'On the Picco the summary opens from Home → Plugins → Reading Stats (Offline); the image is in /images/reading-stats.bmp. Both refresh automatically when you open this dashboard.',
+      onDeviceAutoOk: 'Picco summary and image updated.',
+      onDeviceAutoError: 'Could not update files on the Picco: {msg}',
       csvExported: 'CSV exported: {name}',
       last30: 'Last 30 days',
       last30Sum: '{dur} in the last 30 days',
@@ -245,13 +251,13 @@ CrossPoint.registerPlugin(async (container, api) => {
       sessionFinished: 'Finished',
       sessionProgress: '+{pct}%',
       footer: 'Source: {path} · everything runs in your browser, no server and no account.',
-      bmpPreparing: 'Rendering the 480×800 image for the Picco…',
-      bmpSaved: 'Image saved to {path} — now readable offline on the Picco.',
+      bmpPreparing: 'Updating the Picco summary and image…',
+      bmpSaved: 'Picco summary and image updated.',
       bmpError: 'Image error: {msg}',
       bmpSaveSdError: 'SD write failed: {msg}',
-      bmpReadyTitle: 'Image ready {size}',
-      bmpSavedIn: 'Saved to {path}.',
-      bmpOpenHint: 'On the Picco: Browse Files → images → reading-stats.bmp. The sheet stays readable offline with no Wi-Fi.',
+      bmpReadyTitle: 'Picco files updated {size}',
+      bmpSavedIn: 'Image saved to {path} and summary written to README.md (visible from Home → Plugins).',
+      bmpOpenHint: 'On the Picco: Home → Plugins → Reading Stats (Offline) for the text summary; Browse Files → images → reading-stats.bmp for the image. Fully offline.',
       bmpDownload: 'Also download in browser',
       bmpPreviewAlt: 'Reading stats sheet preview for Picco',
       bmpKicker: 'CROSSPOINT · PICCO',
@@ -279,43 +285,6 @@ CrossPoint.registerPlugin(async (container, api) => {
       dayMany: 'days',
       sessionOne: 'session',
       sessionMany: 'sessions',
-    },
-  };
-
-  const MILESTONE_TEXT = {
-    it: {
-      first: ['Prima sessione', 'Apri un libro e leggi almeno 10 secondi'],
-      hour1: ['1 ora di lettura', 'Un’ora accumulata in totale'],
-      hour5: ['5 ore', 'Cinque ore accumulate'],
-      hour10: ['10 ore', 'Dieci ore accumulate'],
-      hour25: ['25 ore', 'Un giorno intero di lettura'],
-      hour50: ['50 ore', 'Cinquanta ore accumulate'],
-      hour100: ['100 ore', 'Cento ore accumulate'],
-      book1: ['Primo libro finito', 'Arriva all’ultima pagina'],
-      book3: ['3 libri finiti', 'Tre libri completati'],
-      book5: ['5 libri finiti', 'Cinque libri completati'],
-      streak3: ['3 giorni di fila', 'Leggi per tre giorni consecutivi'],
-      streak7: ['7 giorni di fila', 'Una settimana senza interruzioni'],
-      streak30: ['30 giorni di fila', 'Un mese di lettura quotidiana'],
-      marathon: ['Un’ora di fila', 'Una singola sessione da 60 minuti'],
-      marathon2: ['Maratona', 'Una singola sessione da 2 ore'],
-    },
-    en: {
-      first: ['First session', 'Open a book and read for at least 10 seconds'],
-      hour1: ['1 hour of reading', 'One hour accumulated in total'],
-      hour5: ['5 hours', 'Five hours accumulated'],
-      hour10: ['10 hours', 'Ten hours accumulated'],
-      hour25: ['25 hours', 'A full day of reading'],
-      hour50: ['50 hours', 'Fifty hours accumulated'],
-      hour100: ['100 hours', 'One hundred hours accumulated'],
-      book1: ['First finished book', 'Reach the last page'],
-      book3: ['3 finished books', 'Three books completed'],
-      book5: ['5 finished books', 'Five books completed'],
-      streak3: ['3-day streak', 'Read on three consecutive days'],
-      streak7: ['7-day streak', 'A whole week without gaps'],
-      streak30: ['30-day streak', 'A month of daily reading'],
-      marathon: ['One-hour session', 'A single 60-minute session'],
-      marathon2: ['Marathon', 'A single 2-hour session'],
     },
   };
 
@@ -369,8 +338,7 @@ CrossPoint.registerPlugin(async (container, api) => {
   }
 
   function msText(id) {
-    const dict = MILESTONE_TEXT[state.lang] || MILESTONE_TEXT.en;
-    return dict[id] || MILESTONE_TEXT.en[id] || [id, ''];
+    return core.milestoneText(id, state.lang);
   }
 
   function dayWord(n) { return n === 1 ? t('dayOne') : t('dayMany'); }
@@ -450,6 +418,7 @@ CrossPoint.registerPlugin(async (container, api) => {
           <button type="button" class="rs-btn" id="rs-bmp">${esc(t('saveBmp'))}</button>
           <span class="rs-toolbar-note">${esc(t('noDataLeaves'))}</span>
         </div>
+        <div class="rs-ondevice-note">${esc(t('onDeviceHint'))}</div>
         <div id="rs-action-status" class="rs-status rs-status-inline" hidden></div>
         <div id="rs-bmp-result" class="rs-card rs-bmp-result" hidden></div>
 
@@ -541,6 +510,9 @@ CrossPoint.registerPlugin(async (container, api) => {
       state.goalMin = Number($('rs-goal').value) || 0;
       savePref(GOAL_KEY, state.goalMin);
       updateToday();
+      if (state.stats && state.stats.totalSessions) {
+        syncOnDevice().catch((e) => showAction(t('onDeviceAutoError', { msg: String((e && e.message) || e) }), false));
+      }
     });
     $('rs-sort').addEventListener('change', () => {
       state.sort = $('rs-sort').value;
@@ -555,6 +527,9 @@ CrossPoint.registerPlugin(async (container, api) => {
     buildShell();
     if (state.stats) {
       render();
+      if (state.stats.totalSessions) {
+        syncOnDevice().catch((e) => showAction(t('onDeviceAutoError', { msg: String((e && e.message) || e) }), false));
+      }
     } else if (state.loading) {
       const s = $('rs-status');
       if (s) s.textContent = t('loading', { path: DATA_PATH });
@@ -895,6 +870,15 @@ CrossPoint.registerPlugin(async (container, api) => {
       state.selectedDay = null;
       if (parsed.invalid) console.warn('[reading-stats] ignored invalid lines:', parsed.invalid);
       render();
+      if (state.stats.totalSessions > 0) {
+        try {
+          await syncOnDevice();
+          showAction(t('onDeviceAutoOk'), true);
+        } catch (e) {
+          console.warn('[reading-stats] on-device sync failed', e);
+          showAction(t('onDeviceAutoError', { msg: String((e && e.message) || e) }), false);
+        }
+      }
     } catch (e) {
       if (statusEl) {
         statusEl.hidden = false;
@@ -1179,38 +1163,71 @@ CrossPoint.registerPlugin(async (container, api) => {
     return btoa(binary);
   }
 
+  function textToBase64(text) {
+    return bytesToBase64(new TextEncoder().encode(String(text)));
+  }
+
+  async function syncOnDevice() {
+    if (!state.stats) throw new Error('No stats loaded');
+    const dirRaw = typeof api.dir === 'string' && api.dir.startsWith('/') ? api.dir.replace(/\/+$/, '') : '';
+    const readmePath = (dirRaw || '/.crosspoint/plugins/reading-stats') + '/README.md';
+    let readmeOk = false;
+    let bmpBytes = null;
+    let bmpOk = false;
+    let firstError = null;
+
+    try {
+      const report = core.buildOnDeviceReport(state.stats, state.lang, state.goalMin);
+      await api.writeFile(readmePath, textToBase64(report));
+      readmeOk = true;
+    } catch (e) {
+      firstError = e;
+    }
+
+    try {
+      const built = buildPiccoBmp(state.stats, state.goalMin);
+      await api.writeFile(BMP_PATH, bytesToBase64(built.bytes));
+      bmpBytes = built.bytes;
+      bmpOk = true;
+    } catch (e) {
+      if (!firstError) firstError = e;
+    }
+
+    if (!readmeOk && !bmpOk) throw firstError || new Error('write failed');
+    return { readmeOk, bmpOk, bmpBytes, error: firstError };
+  }
+
   async function savePiccoBmp() {
     if (!state.stats) return;
     const btn = $('rs-bmp');
     if (btn) btn.disabled = true;
     showAction(t('bmpPreparing'), true);
     try {
-      const { bytes } = buildPiccoBmp(state.stats, state.goalMin);
-      const b64 = bytesToBase64(bytes);
+      const result = await syncOnDevice();
       let writeInfo = '';
-      try {
-        const result = await api.writeFile(BMP_PATH, b64);
-        writeInfo = result && result.bytes ? ' (' + Math.round(result.bytes / 1024) + ' KB)' : '';
-      } catch (e) {
-        console.warn('[reading-stats] writeFile failed', e);
-        throw new Error(t('bmpSaveSdError', { msg: String((e && e.message) || e) }));
+      if (result.bmpOk && result.bmpBytes) {
+        writeInfo = ' (' + Math.round(result.bmpBytes.length / 1024) + ' KB)';
+        const blob = new Blob([result.bmpBytes], { type: 'image/bmp' });
+        if (state.bmpUrl) URL.revokeObjectURL(state.bmpUrl);
+        state.bmpUrl = URL.createObjectURL(blob);
+        const resultEl = $('rs-bmp-result');
+        if (resultEl) {
+          resultEl.hidden = false;
+          resultEl.innerHTML = `
+            <div class="rs-bmp-preview"><img src="${state.bmpUrl}" alt="${esc(t('bmpPreviewAlt'))}" width="240" height="400"></div>
+            <div class="rs-bmp-text">
+              <h3>${esc(t('bmpReadyTitle', { size: writeInfo }))}</h3>
+              <p>${esc(t('bmpSavedIn', { path: BMP_PATH }))}</p>
+              <p class="rs-muted">${esc(t('bmpOpenHint'))}</p>
+              <a class="rs-btn rs-btn-ghost" href="${state.bmpUrl}" download="reading-stats.bmp">${esc(t('bmpDownload'))}</a>
+            </div>`;
+        }
       }
-      const blob = new Blob([bytes], { type: 'image/bmp' });
-      if (state.bmpUrl) URL.revokeObjectURL(state.bmpUrl);
-      state.bmpUrl = URL.createObjectURL(blob);
-      const resultEl = $('rs-bmp-result');
-      if (resultEl) {
-        resultEl.hidden = false;
-        resultEl.innerHTML = `
-          <div class="rs-bmp-preview"><img src="${state.bmpUrl}" alt="${esc(t('bmpPreviewAlt'))}" width="240" height="400"></div>
-          <div class="rs-bmp-text">
-            <h3>${esc(t('bmpReadyTitle', { size: writeInfo }))}</h3>
-            <p>${esc(t('bmpSavedIn', { path: BMP_PATH }))}</p>
-            <p class="rs-muted">${esc(t('bmpOpenHint'))}</p>
-            <a class="rs-btn rs-btn-ghost" href="${state.bmpUrl}" download="reading-stats.bmp">${esc(t('bmpDownload'))}</a>
-          </div>`;
+      if (result.error) {
+        showAction(t('onDeviceAutoError', { msg: String((result.error && result.error.message) || result.error) }), false);
+      } else {
+        showAction(t('bmpSaved', { path: BMP_PATH }), true);
       }
-      showAction(t('bmpSaved', { path: BMP_PATH }), true);
     } catch (e) {
       showAction(t('bmpError', { msg: String((e && e.message) || e) }), false);
     } finally {

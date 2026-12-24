@@ -4,6 +4,25 @@ All notable changes to Reading Stats (Offline) are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] — 2026-12-24
+
+### Added
+
+- **On-device stats on the Picco**: opening the dashboard now automatically writes
+  a paged plain-text summary (summary, last 14 days, monthly history, books,
+  achievements, recent sessions) into the plugin's `README.md`, which the reader
+  displays natively from **Home → Plugins → Reading Stats (Offline)** with no
+  browser and no Wi-Fi.
+- The 480×800 BMP at `/images/reading-stats.bmp` is refreshed automatically at
+  the same time; the toolbar button now updates both on-device files and shows a
+  preview.
+- New on-device hint in the dashboard and localized README summary (IT/EN).
+
+### Tests
+
+- Added unit coverage for the on-device plain-text report, localization, goal
+  text and the 16 KiB README size cap.
+
 ## [1.0.0] — 2026-12-24
 
 ### Added

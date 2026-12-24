@@ -1,6 +1,6 @@
 {
   "name": "reading-stats-crosspoint-plugin",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Reading Stats (Offline) — a 100% local reading statistics plugin for CrossPoint Reader",
   "license": "MIT",

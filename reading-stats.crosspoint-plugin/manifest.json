@@ -3,7 +3,7 @@
   "title": "Reading Stats (Offline)",
   "description": "100% offline reading stats: daily time, streaks, finished books, calendar, goals, CSV and a 480x800 e-ink summary image.",
   "author": "Nicola Moscufo",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "mount": "settings",
   "compatibility": {
     "firmware_family": [

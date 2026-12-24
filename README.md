@@ -35,9 +35,12 @@ served by the reader's own WebUI.
 - **Recent sessions** — latest 8 sessions with date, duration and progress.
 - **Complete CSV export** — summary, daily rows, monthly rows, books and
   **all** sessions (not just the visible ones).
-- **Offline e-ink sheet** — generates a 480×800 2-bit (4 gray levels) BMP and
-  saves it to `/images/reading-stats.bmp` via `api.writeFile`; read it offline
-  on the Picco from **Browse Files → images → reading-stats.bmp**.
+- **On-device reading (offline)** — on every dashboard open the plugin writes a
+  paged plain-text summary into its installed `README.md`, so **Home → Plugins →
+  Reading Stats (Offline)** shows the stats directly on the e-ink screen in the
+  reader's native text viewer, and refreshes `/images/reading-stats.bmp` (480×800
+  2-bit, 4 gray levels) for **Browse Files → images**. Both stay readable on the
+  Picco with no Wi-Fi and no browser; reopen the local dashboard to refresh.
 - **Bilingual IT/EN** — automatic browser-language detection plus a manual
   IT/EN toggle; preference kept in `localStorage`.
 - **Privacy** — zero outbound requests. No `http://`/`https://` URLs in runtime
@@ -77,7 +80,11 @@ page.
   selected language.
 - **Offline:** the plugin is browser-side and works inside the reader's local
   WebUI, including in **Create Hotspot** mode with no Internet connection. The
-  exported BMP is a static file on the SD card and needs no connection at all.
+  on-device text summary (plugin `README.md`) and the exported BMP are static
+  files on the SD card, readable on the Picco with no browser and no connection.
+  The firmware plugin API has no custom dynamic e-ink screen; the plugin uses the
+  native README viewer and image viewer. Open the local dashboard once after new
+  reading sessions to regenerate both files automatically.
 - **Storage:** only `localStorage` preferences (language, daily goal, book sort).
   No data is uploaded anywhere.
 

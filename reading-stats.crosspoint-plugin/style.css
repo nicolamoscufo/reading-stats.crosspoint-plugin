@@ -113,6 +113,16 @@
   color: var(--rs-muted);
   font-size: 13px;
 }
+.rs-ondevice-note {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--rs-accent);
+  border-radius: 0 10px 10px 0;
+  background: var(--rs-accent-soft);
+  color: var(--rs-ink);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
 .rs-status-inline { margin: 10px 0 14px; }
 .rs-status.rs-ok { color: var(--rs-ok); border-color: rgba(47, 107, 69, 0.35); background: #f1f8f2; }
 .rs-status.rs-error, .rs-error { color: var(--rs-warn); border-color: rgba(156, 66, 33, 0.35); background: #fdf3ec; }
