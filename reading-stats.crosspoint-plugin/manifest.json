@@ -1,0 +1,22 @@
+{
+  "name": "reading-stats",
+  "title": "Reading Stats (Offline)",
+  "description": "100% offline reading stats: daily time, streaks, finished books, calendar, goals, CSV and a 480x800 e-ink summary image.",
+  "author": "Nicola Moscufo",
+  "version": "1.0.0",
+  "mount": "settings",
+  "compatibility": {
+    "firmware_family": [
+      "crosspoint"
+    ],
+    "plugin_api_min": 1
+  },
+  "files": [
+    "manifest.json",
+    "plugin.js",
+    "core.js",
+    "style.css",
+    "README.md",
+    "DETAILS.md"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "name": "reading-stats-crosspoint-plugin",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Reading Stats (Offline) — a 100% local reading statistics plugin for CrossPoint Reader",
+  "license": "MIT",
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "validate": "node tools/validate.mjs",
+    "check": "npm run validate && npm test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

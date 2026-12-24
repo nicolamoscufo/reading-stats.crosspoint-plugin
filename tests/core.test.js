@@ -1,0 +1,179 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const core = require('../reading-stats.crosspoint-plugin/core.js');
+const fixturePath = path.join(__dirname, 'fixtures', 'reading_sessions.jsonl');
+const fixtureText = fs.readFileSync(fixturePath, 'utf8');
+const nowMs = Date.UTC(2026, 11, 12, 17, 0, 0); // 18:00 local with tz +60
+const opts = { nowMs, tzOffset: 60 };
+
+function fixtureStats() {
+  const parsed = core.parseSessions(fixtureText);
+  return { parsed, stats: core.computeStats(parsed, opts) };
+}
+
+test('parseSessions parses valid JSONL and ignores malformed lines', () => {
+  const parsed = core.parseSessions(fixtureText + '\nnot json\n{}\n{"start":1,"secs":0}\n');
+  assert.equal(parsed.sessions.length, 13);
+  assert.equal(parsed.invalid, 3);
+  assert.deepEqual(
+    parsed.sessions.map((s) => s.start),
+    parsed.sessions.map((s) => s.start).slice().sort((a, b) => a - b),
+  );
+});
+
+test('parseSessions handles empty input', () => {
+  assert.deepEqual(core.parseSessions(''), { sessions: [], invalid: 0 });
+  assert.deepEqual(core.parseSessions(null), { sessions: [], invalid: 0 });
+});
+
+test('computeStats totals, books, streaks and monthly history', () => {
+  const { stats } = fixtureStats();
+  assert.equal(stats.totalSeconds, 25500);
+  assert.equal(stats.totalSessions, 13);
+  assert.equal(stats.activeDays, 13);
+  assert.equal(stats.booksStarted, 3);
+  assert.equal(stats.booksFinished, 1);
+  assert.equal(stats.currentStreak, 5); // 8–12 December
+  assert.equal(stats.longestStreak, 6); // 20–25 November
+  assert.equal(stats.todayKey, '2026-12-12');
+  assert.equal(stats.todaySeconds, 3000);
+  assert.equal(stats.yesterdaySeconds, 2000);
+  assert.equal(stats.bestDay.key, '2026-11-23');
+  assert.equal(stats.bestDay.secs, 3600);
+  assert.equal(stats.bestSession.title, 'Il nome della rosa');
+  assert.equal(stats.bestSession.secs, 3600);
+
+  const byTitle = Object.fromEntries(stats.books.map((b) => [b.title, b]));
+  assert.equal(byTitle['Il nome della rosa'].finished, true);
+  assert.equal(byTitle['Il nome della rosa'].progressPct, 100);
+  assert.equal(byTitle['Il nome della rosa'].seconds, 12600);
+  assert.equal(byTitle['Le città invisibili'].progressPct, 45);
+  assert.equal(byTitle['Le città invisibili'].finished, false);
+  assert.equal(byTitle['Se una notte d’inverno un viaggiatore'].progressPct, 18);
+
+  assert.equal(stats.monthly.length, 2);
+  assert.deepEqual(stats.monthly.map((m) => [m.key, m.secs, m.sessions, m.activeDays]), [
+    ['2026-11', 15300, 8, 8],
+    ['2026-12', 10200, 5, 5],
+  ]);
+  assert.equal(stats.allSessions.length, 13);
+  assert.equal(stats.recent.length, 8);
+  assert.equal(stats.recent[0].title, 'Le città invisibili');
+});
+
+test('charts and heatmap have the expected shape', () => {
+  const { stats } = fixtureStats();
+  assert.equal(stats.last30.length, 30);
+  assert.equal(stats.last14.length, 14);
+  assert.equal(stats.last30[stats.last30.length - 1].key, '2026-12-12');
+  assert.equal(stats.last30[stats.last30.length - 1].isToday, true);
+  assert.equal(stats.hourly.length, 24);
+  assert.equal(stats.weekdayTotals.length, 7);
+  assert.equal(stats.weekdayTotals[0], 3600); // Monday 23 Nov only in this fixture
+  assert.equal(stats.heatmap.weeks.length, 20);
+  assert.equal(stats.heatmap.weeks.flatMap((w) => w.days).length, 140);
+  const days = stats.heatmap.weeks.flatMap((w) => w.days);
+  assert.equal(days[0].key, '2026-07-27'); // Monday of 19 weeks before current week
+  assert.equal(days.find((d) => d.isToday).key, '2026-12-12');
+  assert.equal(days.find((d) => d.isToday).level, 3); // 50 minutes -> 30..60 min level
+});
+
+test('milestones and progress values are computed', () => {
+  const { stats } = fixtureStats();
+  const byId = Object.fromEntries(stats.milestones.map((m) => [m.id, m]));
+  assert.equal(byId.first.achieved, true);
+  assert.equal(byId.hour1.achieved, true);
+  assert.equal(byId.hour5.achieved, true);
+  assert.equal(byId.hour10.achieved, false);
+  assert.equal(byId.hour25.achieved, false);
+  assert.equal(byId.book1.achieved, true);
+  assert.equal(byId.book3.achieved, false);
+  assert.equal(byId.streak3.achieved, true);
+  assert.equal(byId.streak7.achieved, false);
+  assert.equal(byId.marathon.achieved, true);
+  assert.equal(byId.marathon2.achieved, false);
+  assert.ok(byId.hour10.progress > 0 && byId.hour10.progress < 1);
+});
+
+test('hourly distribution splits sessions across hour boundaries', () => {
+  const sessions = core.parseSessions(JSON.stringify({
+    start: Date.UTC(2026, 11, 10, 22, 30) / 1000,
+    secs: 7200,
+    tz: 60,
+    from: 0,
+    to: 100,
+    title: 'Night',
+  }));
+  const stats = core.computeStats(sessions, { nowMs: Date.UTC(2026, 11, 11, 12), tzOffset: 60 });
+  // 22:30 UTC + 60 min = 23:30 local; two hours span 23, 0 and 1.
+  assert.equal(Math.round(stats.hourly[23] / 60), 30);
+  assert.equal(Math.round(stats.hourly[0] / 60), 60);
+  assert.equal(Math.round(stats.hourly[1] / 60), 30);
+});
+
+test('timezone offset controls the local day grouping', () => {
+  const start = Date.UTC(2026, 11, 10, 23, 30) / 1000; // 00:30 on 11 Dec at +60, still 10 Dec at UTC
+  const parsed = core.parseSessions(JSON.stringify({ start, secs: 600, tz: 60, from: 0, to: 50, title: 'TZ' }));
+  const stats = core.computeStats(parsed, { nowMs: Date.UTC(2026, 11, 11, 12), tzOffset: 60 });
+  assert.equal(parsed.sessions[0].dateKey, '2026-12-11');
+  assert.equal(stats.todayKey, '2026-12-11');
+  assert.equal(stats.todaySeconds, 600);
+});
+
+test('formatting helpers are localized in Italian and English', () => {
+  assert.equal(core.formatDuration(0), '0 min');
+  assert.equal(core.formatDuration(45), '45 s');
+  assert.equal(core.formatDuration(3660), '1 h 01 min');
+  assert.equal(core.formatDurationCompact(3660), '1h 01m');
+  assert.equal(core.formatDateKeyLong('2026-12-12', 'it'), '12 dicembre 2026');
+  assert.equal(core.formatDateKeyLong('2026-12-12', 'en'), '12 December 2026');
+  assert.equal(core.formatMonthKeyLong('2026-11', 'it'), 'novembre 2026');
+  assert.equal(core.formatMonthKeyLong('2026-11', 'en'), 'November 2026');
+  const session = core.parseSessions(fixtureText).sessions[0];
+  assert.equal(core.formatSessionWhen(session, 'it'), 'ven 20 nov, 21:00');
+  assert.equal(core.formatSessionWhen(session, 'en'), 'Fri 20 Nov, 21:00');
+  const { stats } = fixtureStats();
+  assert.equal(core.formatDateRange(stats, 'it'), '20 nov – 12 dicembre 2026');
+  assert.equal(core.formatDateRange(stats, 'en'), '20 Nov – 12 December 2026');
+});
+
+test('CSV export contains every session, monthly history and summary in both languages', () => {
+  const { stats } = fixtureStats();
+  const it = core.buildCsv(stats, 'it');
+  const en = core.buildCsv(stats, 'en');
+  assert.ok(it.startsWith('\uFEFF'));
+  assert.ok(it.includes('"RIEPILOGO"'));
+  assert.ok(it.includes('"GIORNALIERO"'));
+  assert.ok(it.includes('"MENSILE"'));
+  assert.ok(it.includes('"LIBRI"'));
+  assert.ok(it.includes('"SESSIONI"'));
+  assert.ok(en.includes('"SUMMARY"'));
+  assert.ok(en.includes('"MONTHLY"'));
+  assert.ok(en.includes('"SESSIONS"'));
+  // All 13 sessions, including the very first one (older than the 8 recent ones).
+  assert.ok(it.includes('ven 20 nov, 21:00'));
+  assert.ok(it.includes('ven 20 nov, 21:00') && it.includes('"Il nome della rosa"'));
+  const sessionBlockIt = it.slice(it.indexOf('"SESSIONI"'));
+  assert.equal((sessionBlockIt.match(/^"ven 20 nov, 21:00";/gm) || []).length, 1);
+  const sessionRows = sessionBlockIt.split('\r\n').filter((line) => /^"(ven|sab|dom|lun|mar|mer|gio) /.test(line));
+  assert.equal(sessionRows.length, 13);
+  assert.ok(it.includes('"2026-11"'));
+  assert.ok(it.includes('"2026-12"'));
+});
+
+test('empty input produces safe zeroed stats', () => {
+  const stats = core.computeStats([], opts);
+  assert.equal(stats.totalSeconds, 0);
+  assert.equal(stats.totalSessions, 0);
+  assert.equal(stats.books.length, 0);
+  assert.equal(stats.monthly.length, 0);
+  assert.equal(stats.currentStreak, 0);
+  assert.equal(stats.longestStreak, 0);
+  assert.equal(stats.last30.length, 30);
+  assert.equal(stats.milestones.filter((m) => m.achieved).length, 0);
+});
