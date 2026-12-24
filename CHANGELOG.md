@@ -4,6 +4,21 @@ All notable changes to Reading Stats (Offline) are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] — 2026-12-24
+
+### Added
+
+- **On-device style selector** in the WebUI toolbar: **Minimal** (default) and
+  **Full**.
+- **Minimal on-device dashboard**: short lines that fit the small e-ink screen,
+  bold key figures and headings, no ornaments, compact sections (total, today +
+  goal, streak, books, last 14 days, achievements, recent sessions).
+
+### Changed
+
+- Default on-device dashboard is now the clean minimal layout; the previous
+  detailed version is available as **Full**.
+
 ## [1.1.0] — 2026-12-24
 
 ### Changed
@@ -19,6 +34,21 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Removed the unreadable 480×800 image pages and their `/images/reading-stats/`
   output; no need to browse images. `/images/reading-stats.bmp` is no longer
   written by the plugin.
+
+## [1.2.0] — 2026-12-24
+
+### Added
+
+- **On-device style selector** in the WebUI toolbar: **Minimal** (default) and
+  **Full**.
+- **Minimal on-device dashboard**: short lines that fit the small e-ink screen,
+  bold key figures and headings, no ornaments, compact sections (total, today +
+  goal, streak, books, last 14 days, achievements, recent sessions).
+
+### Changed
+
+- Default on-device dashboard is now the clean minimal layout; the previous
+  detailed version is available as **Full**.
 
 ## [1.1.0] — 2026-12-24
 

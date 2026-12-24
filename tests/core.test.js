@@ -181,8 +181,8 @@ test('empty input produces safe zeroed stats', () => {
 
 test('on-device dashboard uses bold headings, readable sections and correct grammar', () => {
   const { stats } = fixtureStats();
-  const it = core.buildOnDeviceReport(stats, 'it', 30);
-  const en = core.buildOnDeviceReport(stats, 'en', 30);
+  const it = core.buildOnDeviceReport(stats, 'it', 30, 'full');
+  const en = core.buildOnDeviceReport(stats, 'en', 30, 'full');
   assert.ok(it.includes('\x01Statistiche di lettura\n'));
   assert.ok(it.includes('\x01Tempo totale\n'));
   assert.ok(it.includes('7 h 05 min in 13 sessioni'));
@@ -201,7 +201,7 @@ test('on-device dashboard uses bold headings, readable sections and correct gram
   assert.ok(en.includes('3 started • 1 finished'));
   assert.ok(en.includes('Finished • 3 h 30 min • 6 sessions'));
   assert.ok(en.includes('\x01Achievements (6/15)\n'));
-  const noGoal = core.buildOnDeviceReport(stats, 'en', 0);
+  const noGoal = core.buildOnDeviceReport(stats, 'en', 0, 'full');
   assert.ok(noGoal.includes('50 min\n'));
   assert.ok(!noGoal.includes('of goal'));
   // Every heading line starts with the bold marker at byte 0.
@@ -226,7 +226,30 @@ test('on-device dashboard stays below the 16 KiB README cap', () => {
     }));
   }
   const stats = core.computeStats(core.parseSessions(rows.join('\n')), opts);
-  const report = core.buildOnDeviceReport(stats, 'it', 30);
+  const report = core.buildOnDeviceReport(stats, 'it', 30, 'full');
   assert.ok(new TextEncoder().encode(report).length < 16000);
   assert.ok(report.includes('... +74'));
+});
+
+test('minimal on-device dashboard is the clean default', () => {
+  const { stats } = fixtureStats();
+  const it = core.buildOnDeviceReport(stats, 'it', 30);
+  const en = core.buildOnDeviceReport(stats, 'en', 30);
+  assert.ok(it.includes('\x01Statistiche di lettura\n'));
+  assert.ok(it.includes('\x017h 05m\n'));
+  assert.ok(it.includes('Tempo totale • 13 sessioni'));
+  assert.ok(it.includes('Serie 5 giorni • record 6 giorni'));
+  assert.ok(it.includes('\x01Oggi\n50 min su 30 min\nObiettivo raggiunto'));
+  assert.ok(it.includes('3 iniziati • 1 finito'));
+  assert.ok(it.includes('• Il nome della rosa\n  Finito • 3 h 30 min • 6 sessioni'));
+  assert.ok(it.includes('\x01Ultimi 14 giorni\n12 dic — 50 min'));
+  assert.ok(it.includes('\x01Traguardi\n6 di 15 sbloccati'));
+  assert.ok(it.includes('Prossimi: 10 ore, 25 ore, 50 ore'));
+  assert.ok(it.includes('\x01Ultime sessioni\n12 dic — Le città invisibili — 50 min'));
+  assert.ok(it.includes('Aggiorna da File Transfer > Plugins.'));
+  assert.ok(en.includes('\x01Reading stats\n'));
+  assert.ok(en.includes('Total time • 13 sessions'));
+  assert.ok(en.includes('3 started • 1 finished'));
+  assert.ok(en.includes('Refresh from File Transfer > Plugins.'));
+  assert.ok(new TextEncoder().encode(it).length < 3000);
 });

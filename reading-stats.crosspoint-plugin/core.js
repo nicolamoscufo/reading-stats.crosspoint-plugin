@@ -704,7 +704,7 @@
   // Plain-text dashboard written into the plugin README so Home -> Plugins ->
   // Reading Stats (Offline) opens readable stats in the native reader font.
   // "\x01" at the start of a line makes that whole line bold in the README viewer.
-  function buildOnDeviceReport(stats, lang, goalMin) {
+  function buildDetailedReport(stats, lang, goalMin) {
     const lg = lang === 'it' ? 'it' : 'en';
     const r = REPORT_TEXT[lg];
     const it = lg === 'it';
@@ -818,6 +818,165 @@
     lines.push(r.privacy);
     lines.push('');
     return lines.join('\n');
+  }
+
+  const REPORT_MINIMAL = {
+    it: {
+      title: 'Statistiche di lettura',
+      updated: 'Aggiornato {date}',
+      totalLine: 'Tempo totale • {sessions}',
+      activeLine: '{days} attivi • {avg} di media',
+      streakLine: 'Serie {cur} {curWord} • record {best} {bestWord}',
+      todayTitle: 'Oggi',
+      todayGoal: '{today} su {goal} min',
+      todayReached: 'Obiettivo raggiunto',
+      todayLeft: 'Mancano {left}',
+      booksTitle: 'Libri',
+      booksSummary: '{started} {startedWord} • {finished} {finishedWord}',
+      finished: 'Finito',
+      daysTitle: 'Ultimi 14 giorni',
+      daysNone: 'Nessuna lettura recente.',
+      achievementsTitle: 'Traguardi',
+      achievementsCount: '{a} di {n} sbloccati',
+      achievementsNext: 'Prossimi: {titles}',
+      sessionsTitle: 'Ultime sessioni',
+      sessionsNone: 'Nessuna sessione.',
+      refresh: 'Aggiorna da File Transfer > Plugins.',
+      dayOne: 'giorno',
+      dayMany: 'giorni',
+      sessionOne: 'sessione',
+      sessionMany: 'sessioni',
+    },
+    en: {
+      title: 'Reading stats',
+      updated: 'Updated {date}',
+      totalLine: 'Total time • {sessions}',
+      activeLine: '{days} active • {avg} average',
+      streakLine: 'Streak {cur} {curWord} • record {best} {bestWord}',
+      todayTitle: 'Today',
+      todayGoal: '{today} of {goal} min',
+      todayReached: 'Goal reached',
+      todayLeft: '{left} left',
+      booksTitle: 'Books',
+      booksSummary: '{started} started • {finished} finished',
+      finished: 'Finished',
+      daysTitle: 'Last 14 days',
+      daysNone: 'No recent reading.',
+      achievementsTitle: 'Achievements',
+      achievementsCount: '{a} of {n} unlocked',
+      achievementsNext: 'Next: {titles}',
+      sessionsTitle: 'Recent sessions',
+      sessionsNone: 'No sessions.',
+      refresh: 'Refresh from File Transfer > Plugins.',
+      dayOne: 'day',
+      dayMany: 'days',
+      sessionOne: 'session',
+      sessionMany: 'sessions',
+    },
+  };
+
+  // Minimal, clean on-device dashboard (default): bold key figures and section
+  // titles, no ornaments, short lines that fit the small e-ink screen.
+  function buildMinimalReport(stats, lang, goalMin) {
+    const lg = lang === 'it' ? 'it' : 'en';
+    const r = REPORT_MINIMAL[lg];
+    const it = lg === 'it';
+    const dWord = (n) => (it ? (n === 1 ? r.dayOne : r.dayMany) : (n === 1 ? 'day' : 'days'));
+    const sWord = (n) => (it ? (n === 1 ? r.sessionOne : r.sessionMany) : (n === 1 ? 'session' : 'sessions'));
+    const lines = [];
+    const heading = (text) => lines.push('\x01' + text);
+
+    heading(r.title);
+    lines.push(fillTemplate(r.updated, {
+      date: formatDateTime(stats.nowMs, stats.tzOffset, lang),
+    }));
+    lines.push('');
+
+    heading(formatDurationCompact(stats.totalSeconds));
+    lines.push(fillTemplate(r.totalLine, {
+      sessions: stats.totalSessions + ' ' + sWord(stats.totalSessions),
+    }));
+    lines.push(fillTemplate(r.activeLine, {
+      days: stats.activeDays,
+      avg: formatDurationCompact(stats.averagePerActiveDaySeconds),
+    }));
+    lines.push(fillTemplate(r.streakLine, {
+      cur: stats.currentStreak,
+      best: stats.longestStreak,
+      curWord: dWord(stats.currentStreak),
+      bestWord: dWord(stats.longestStreak),
+    }));
+    lines.push('');
+
+    heading(r.todayTitle);
+    if (goalMin > 0) {
+      lines.push(fillTemplate(r.todayGoal, {
+        today: formatDuration(stats.todaySeconds),
+        goal: goalMin,
+      }));
+      lines.push(stats.todaySeconds >= goalMin * 60
+        ? r.todayReached
+        : fillTemplate(r.todayLeft, { left: formatDuration(goalMin * 60 - stats.todaySeconds) }));
+    } else {
+      lines.push(formatDuration(stats.todaySeconds));
+    }
+    lines.push('');
+
+    heading(r.booksTitle);
+    lines.push(fillTemplate(r.booksSummary, {
+      started: stats.booksStarted,
+      finished: stats.booksFinished,
+      startedWord: it ? (stats.booksStarted === 1 ? 'iniziato' : 'iniziati') : 'started',
+      finishedWord: it ? (stats.booksFinished === 1 ? 'finito' : 'finiti') : 'finished',
+    }));
+    for (const b of stats.books.slice(0, 4)) {
+      lines.push('• ' + b.title);
+      lines.push('  ' + (b.finished ? r.finished : b.progressPct + '%') + ' • ' +
+        formatDuration(b.seconds) + ' • ' + b.sessions + ' ' + sWord(b.sessions));
+    }
+    if (stats.books.length > 4) lines.push('  ... +' + (stats.books.length - 4));
+    lines.push('');
+
+    heading(r.daysTitle);
+    const active14 = stats.last14.filter((d) => d.secs > 0).slice().reverse();
+    if (!active14.length) {
+      lines.push(r.daysNone);
+    } else {
+      for (const d of active14.slice(0, 10)) {
+        lines.push(formatDateKeyShort(d.key, lang) + ' — ' + formatDuration(d.secs));
+      }
+    }
+    lines.push('');
+
+    const achieved = stats.milestones.filter((m) => m.achieved);
+    const next = stats.milestones.filter((m) => !m.achieved).slice(0, 3);
+    heading(r.achievementsTitle);
+    lines.push(fillTemplate(r.achievementsCount, { a: achieved.length, n: stats.milestones.length }));
+    if (next.length) {
+      lines.push(fillTemplate(r.achievementsNext, {
+        titles: next.map((m) => milestoneText(m.id, lg)[0]).join(', '),
+      }));
+    }
+    lines.push('');
+
+    heading(r.sessionsTitle);
+    if (!stats.recent.length) {
+      lines.push(r.sessionsNone);
+    } else {
+      for (const s of stats.recent.slice(0, 4)) {
+        lines.push(formatDateKeyShort(s.dateKey, lang) + ' — ' + s.title + ' — ' + formatDuration(s.secs));
+      }
+    }
+    lines.push('');
+    lines.push(r.refresh);
+    lines.push('');
+    return lines.join('\n');
+  }
+
+  function buildOnDeviceReport(stats, lang, goalMin, style) {
+    return style === 'full'
+      ? buildDetailedReport(stats, lang, goalMin)
+      : buildMinimalReport(stats, lang, goalMin);
   }
 
   return {

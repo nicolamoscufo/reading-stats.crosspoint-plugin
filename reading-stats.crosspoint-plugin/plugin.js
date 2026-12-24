@@ -14,6 +14,7 @@ CrossPoint.registerPlugin(async (container, api) => {
   const LANG_KEY = 'cpReadingStatsLang';
   const GOAL_KEY = 'cpReadingStatsGoalMin';
   const SORT_KEY = 'cpReadingStatsBookSort';
+  const STYLE_KEY = 'cpReadingStatsOnDeviceStyle';
   const GOAL_OPTIONS = [0, 10, 20, 30, 45, 60, 90];
   const SORT_OPTIONS = ['time', 'recent', 'progress', 'title'];
 
@@ -97,6 +98,9 @@ CrossPoint.registerPlugin(async (container, api) => {
       saveBmp: '▤ Aggiorna riepilogo sul Picco',
       noDataLeaves: 'Nessun dato lascia il dispositivo',
       onDeviceHint: 'Sul Picco apri Home → Plugins → Reading Stats (Offline): il riepilogo viene scritto qui con il font di lettura e le intestazioni in grassetto. Si aggiorna automaticamente quando apri questa dashboard.',
+      styleLabel: 'Stile sul Picco',
+      styleMinimal: 'Minimale',
+      styleFull: 'Completo',
       onDeviceAutoOk: 'Riepilogo sul Picco aggiornato.',
       onDeviceAutoError: 'Aggiornamento file sul Picco non riuscito: {msg}',
       csvExported: 'CSV esportato: {name}',
@@ -245,6 +249,9 @@ CrossPoint.registerPlugin(async (container, api) => {
       saveBmp: '▤ Update Picco summary',
       noDataLeaves: 'No data leaves the device',
       onDeviceHint: 'On the Picco open Home → Plugins → Reading Stats (Offline): the summary is written here in the reader font with bold headings. It refreshes automatically when you open this dashboard.',
+      styleLabel: 'Picco style',
+      styleMinimal: 'Minimal',
+      styleFull: 'Full',
       onDeviceAutoOk: 'Picco summary updated.',
       onDeviceAutoError: 'Could not update files on the Picco: {msg}',
       csvExported: 'CSV exported: {name}',
@@ -384,11 +391,13 @@ CrossPoint.registerPlugin(async (container, api) => {
     lang: detectLang(),
     sort: loadPref(SORT_KEY, 'time', null),
     goalMin: loadPref(GOAL_KEY, 30, GOAL_OPTIONS),
+    onDeviceStyle: loadPref(STYLE_KEY, 'minimal', null),
     loading: false,
     selectedDay: null,
     bmpUrl: null,
   };
   if (!SORT_OPTIONS.includes(state.sort)) state.sort = 'time';
+  if (!['minimal', 'full'].includes(state.onDeviceStyle)) state.onDeviceStyle = 'minimal';
 
   const $ = (id) => container.querySelector('#' + id);
 
@@ -483,6 +492,12 @@ CrossPoint.registerPlugin(async (container, api) => {
         <div class="rs-toolbar">
           <button type="button" class="rs-btn rs-btn-ghost" id="rs-csv">${esc(t('exportCsv'))}</button>
           <button type="button" class="rs-btn" id="rs-bmp">${esc(t('saveBmp'))}</button>
+          <label class="rs-style-pick" for="rs-style">${esc(t('styleLabel'))}
+            <select id="rs-style" class="rs-select-small" aria-label="${esc(t('styleLabel'))}">
+              <option value="minimal">${esc(t('styleMinimal'))}</option>
+              <option value="full">${esc(t('styleFull'))}</option>
+            </select>
+          </label>
           <span class="rs-toolbar-note">${esc(t('noDataLeaves'))}</span>
         </div>
         <div class="rs-ondevice-note">${esc(t('onDeviceHint'))}</div>
@@ -569,6 +584,7 @@ CrossPoint.registerPlugin(async (container, api) => {
 
     $('rs-goal').value = String(state.goalMin);
     $('rs-sort').value = state.sort;
+    $('rs-style').value = state.onDeviceStyle;
     $('rs-refresh').addEventListener('click', loadData);
     $('rs-lang').addEventListener('click', toggleLang);
     $('rs-csv').addEventListener('click', exportCsv);
@@ -585,6 +601,13 @@ CrossPoint.registerPlugin(async (container, api) => {
       state.sort = $('rs-sort').value;
       savePref(SORT_KEY, state.sort);
       if (state.stats) renderBooks(state.stats);
+    });
+    $('rs-style').addEventListener('change', () => {
+      state.onDeviceStyle = $('rs-style').value === 'full' ? 'full' : 'minimal';
+      savePref(STYLE_KEY, state.onDeviceStyle);
+      if (state.stats && state.stats.totalSessions) {
+        syncOnDevice().catch((e) => showAction(t('onDeviceAutoError', { msg: String((e && e.message) || e) }), false));
+      }
     });
   }
 
@@ -992,7 +1015,7 @@ CrossPoint.registerPlugin(async (container, api) => {
     if (!state.stats) throw new Error('No stats loaded');
     const dirRaw = typeof api.dir === 'string' && api.dir.startsWith('/') ? api.dir.replace(/\/+$/, '') : '';
     const readmePath = (dirRaw || '/.crosspoint/plugins/reading-stats') + '/README.md';
-    const report = core.buildOnDeviceReport(state.stats, state.lang, state.goalMin);
+    const report = core.buildOnDeviceReport(state.stats, state.lang, state.goalMin, state.onDeviceStyle);
     const result = await api.writeFile(readmePath, textToBase64(report));
     return {
       bytes: result && result.bytes ? result.bytes : new TextEncoder().encode(report).length,

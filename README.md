@@ -34,8 +34,9 @@ served by the reader's own WebUI.
   **all** sessions (not just the visible ones).
 - **On-device dashboard from the plugin menu (offline)** — open **Home → Plugins →
   Reading Stats (Offline)** to read a paged dashboard directly on the e-ink screen
-  in your reader font, with bold headings and clean sections: total, today + goal,
-  streak, books with progress, last 14 days, achievements and recent sessions.
+  in your reader font, with bold headings and a **clean minimal layout** by
+  default: total time, today + goal, streak, books with progress, last 14 days,
+  achievements and recent sessions. A **Full** style is selectable in the WebUI.
   The plugin writes it automatically into its local `README.md` whenever you open
   the WebUI dashboard; it then stays readable offline with no browser and no
   Wi-Fi. (The firmware plugin API does not support custom dynamic drawing on the

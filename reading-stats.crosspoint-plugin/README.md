@@ -50,9 +50,12 @@ headings** and a clean compact layout:
 The plugin writes this dashboard into its own `README.md` automatically whenever
 you open the WebUI dashboard (or press **Update Picco summary**). It stays on the
 microSD and updates only when you open the local dashboard; no browser or Wi-Fi
-is needed to read it. The firmware plugin API does not allow custom dynamic
-screens on the e-ink display, so this native text dashboard is the on-device
-interface; the browser dashboard remains available for charts and CSV export.
+is needed to read it. **Minimal** style is the default (short lines, bold key
+figures, no ornaments); a **Full** style with more sections is available from the
+style selector in the WebUI toolbar. The firmware plugin API does not allow
+custom dynamic screens on the e-ink display, so this native text dashboard is the
+on-device interface; the browser dashboard remains available for charts and CSV
+export.
 
 ## How to open the dashboard
 
