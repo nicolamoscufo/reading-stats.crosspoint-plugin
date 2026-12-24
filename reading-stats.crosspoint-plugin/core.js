@@ -624,6 +624,202 @@
     return dict[id] || MILESTONE_TEXT.en[id] || [id, ''];
   }
 
+  const REPORT_TEXT = {
+    it: {
+      title: 'Statistiche di lettura',
+      totalTitle: 'Tempo totale',
+      totalLine: '{dur} in {sessions}',
+      activeLine: '{days} • {avg} di media al giorno',
+      streakLine: 'Serie: {cur} {curWord} (record {best} {bestWord})',
+      last7Line: 'Ultimi 7 giorni: {dur}',
+      todayTitle: 'Oggi',
+      todayGoal: '{today} su obiettivo {goal} min',
+      todayReached: 'Obiettivo raggiunto',
+      todayLeft: 'Mancano {left}',
+      todayNoGoal: '{today}',
+      booksTitle: 'Libri',
+      booksSummary: '{started} {startedWord} • {finished} {finishedWord}',
+      bookFinished: 'Finito',
+      daysTitle: 'Ultimi 14 giorni',
+      daysNone: 'Nessuna lettura negli ultimi 14 giorni.',
+      achievementsTitle: 'Traguardi',
+      unlocked: 'Sbloccati:',
+      next: 'Prossimi:',
+      sessionsTitle: 'Ultime sessioni',
+      sessionsNone: 'Nessuna sessione.',
+      updateTitle: 'Per aggiornare',
+      updateLine1: 'Apri la dashboard dal browser locale:',
+      updateLine2: 'File Transfer > Plugins > Reading Stats (Offline).',
+      privacy: 'Nessun dato esce dal dispositivo.',
+      generated: 'Aggiornato il {date}',
+      period: 'Periodo: {range}',
+      dayOne: 'giorno',
+      dayMany: 'giorni',
+      sessionOne: 'sessione',
+      sessionMany: 'sessioni',
+    },
+    en: {
+      title: 'Reading stats',
+      totalTitle: 'Total time',
+      totalLine: '{dur} in {sessions}',
+      activeLine: '{days} • {avg} average per day',
+      streakLine: 'Streak: {cur} {curWord} (record {best} {bestWord})',
+      last7Line: 'Last 7 days: {dur}',
+      todayTitle: 'Today',
+      todayGoal: '{today} of goal {goal} min',
+      todayReached: 'Goal reached',
+      todayLeft: '{left} left',
+      todayNoGoal: '{today}',
+      booksTitle: 'Books',
+      booksSummary: '{started} started • {finished} finished',
+      bookFinished: 'Finished',
+      daysTitle: 'Last 14 days',
+      daysNone: 'No reading in the last 14 days.',
+      achievementsTitle: 'Achievements',
+      unlocked: 'Unlocked:',
+      next: 'Next:',
+      sessionsTitle: 'Recent sessions',
+      sessionsNone: 'No sessions.',
+      updateTitle: 'To refresh',
+      updateLine1: 'Open the dashboard in the local browser:',
+      updateLine2: 'File Transfer > Plugins > Reading Stats (Offline).',
+      privacy: 'No data leaves the device.',
+      generated: 'Updated {date}',
+      period: 'Period: {range}',
+      dayOne: 'day',
+      dayMany: 'days',
+      sessionOne: 'session',
+      sessionMany: 'sessions',
+    },
+  };
+
+  function fillTemplate(template, vars) {
+    let out = template;
+    for (const [key, value] of Object.entries(vars || {})) {
+      out = out.split('{' + key + '}').join(String(value));
+    }
+    return out;
+  }
+
+  // Plain-text dashboard written into the plugin README so Home -> Plugins ->
+  // Reading Stats (Offline) opens readable stats in the native reader font.
+  // "\x01" at the start of a line makes that whole line bold in the README viewer.
+  function buildOnDeviceReport(stats, lang, goalMin) {
+    const lg = lang === 'it' ? 'it' : 'en';
+    const r = REPORT_TEXT[lg];
+    const it = lg === 'it';
+    const dWord = (n) => (it ? (n === 1 ? r.dayOne : r.dayMany) : (n === 1 ? 'day' : 'days'));
+    const sWord = (n) => (it ? (n === 1 ? r.sessionOne : r.sessionMany) : (n === 1 ? 'session' : 'sessions'));
+    const lines = [];
+    const heading = (text) => lines.push('\x01' + text);
+
+    heading(r.title);
+    lines.push(fillTemplate(r.generated, { date: formatDateTime(stats.nowMs, stats.tzOffset, lang) }));
+    lines.push(fillTemplate(r.period, { range: formatDateRange(stats, lang) }));
+    lines.push('');
+
+    heading(r.totalTitle);
+    lines.push(fillTemplate(r.totalLine, {
+      dur: formatDuration(stats.totalSeconds),
+      sessions: stats.totalSessions + ' ' + sWord(stats.totalSessions),
+    }));
+    lines.push(fillTemplate(r.activeLine, {
+      days: stats.activeDays + ' ' + (stats.activeDays === 1 ? (it ? 'giorno attivo' : 'active day') : (it ? 'giorni attivi' : 'active days')),
+      avg: formatDurationCompact(stats.averagePerActiveDaySeconds),
+    }));
+    lines.push(fillTemplate(r.streakLine, {
+      cur: stats.currentStreak,
+      best: stats.longestStreak,
+      curWord: dWord(stats.currentStreak),
+      bestWord: dWord(stats.longestStreak),
+    }));
+    lines.push(fillTemplate(r.last7Line, { dur: formatDuration(stats.last7Seconds) }));
+    lines.push('');
+
+    heading(r.todayTitle);
+    if (goalMin > 0) {
+      lines.push(fillTemplate(r.todayGoal, {
+        today: formatDuration(stats.todaySeconds),
+        goal: goalMin,
+      }));
+      if (stats.todaySeconds >= goalMin * 60) {
+        lines.push(r.todayReached);
+      } else {
+        lines.push(fillTemplate(r.todayLeft, {
+          left: formatDuration(goalMin * 60 - stats.todaySeconds),
+        }));
+      }
+    } else {
+      lines.push(fillTemplate(r.todayNoGoal, { today: formatDuration(stats.todaySeconds) }));
+    }
+    lines.push('');
+
+    heading(r.booksTitle);
+    lines.push(fillTemplate(r.booksSummary, {
+      started: stats.booksStarted,
+      finished: stats.booksFinished,
+      startedWord: it ? (stats.booksStarted === 1 ? 'iniziato' : 'iniziati') : 'started',
+      finishedWord: it ? (stats.booksFinished === 1 ? 'finito' : 'finiti') : 'finished',
+    }));
+    if (!stats.books.length) {
+      lines.push('—');
+    } else {
+      for (const b of stats.books.slice(0, 6)) {
+        lines.push('• ' + b.title);
+        const meta = (b.finished ? r.bookFinished : b.progressPct + '%') + ' • ' +
+          formatDuration(b.seconds) + ' • ' + b.sessions + ' ' + sWord(b.sessions);
+        lines.push('  ' + meta);
+      }
+      if (stats.books.length > 6) lines.push('  ... +' + (stats.books.length - 6));
+    }
+    lines.push('');
+
+    heading(r.daysTitle);
+    const active14 = stats.last14.filter((d) => d.secs > 0).slice().reverse();
+    if (!active14.length) {
+      lines.push(r.daysNone);
+    } else {
+      for (const d of active14) {
+        lines.push('• ' + formatDateKeyShort(d.key, lang) + ' — ' + formatDuration(d.secs));
+      }
+    }
+    lines.push('');
+
+    const achieved = stats.milestones.filter((m) => m.achieved);
+    const next = stats.milestones.filter((m) => !m.achieved).slice(0, 3);
+    heading(r.achievementsTitle + ' (' + achieved.length + '/' + stats.milestones.length + ')');
+    lines.push(r.unlocked);
+    if (!achieved.length) {
+      lines.push('—');
+    } else {
+      for (const m of achieved) lines.push('• ' + milestoneText(m.id, lg)[0]);
+    }
+    if (next.length) {
+      lines.push(r.next);
+      for (const m of next) lines.push('• ' + milestoneText(m.id, lg)[0]);
+    }
+    lines.push('');
+
+    heading(r.sessionsTitle);
+    if (!stats.recent.length) {
+      lines.push(r.sessionsNone);
+    } else {
+      for (const s of stats.recent.slice(0, 5)) {
+        lines.push('• ' + formatSessionWhen(s, lang) + ' — ' + s.title);
+        const prog = s.to >= PROGRESS_SCALE ? r.bookFinished.toLowerCase() : '+' + ((Math.max(0, s.to - s.from)) / 100).toFixed(1) + '%';
+        lines.push('  ' + formatDuration(s.secs) + ' • ' + prog);
+      }
+    }
+    lines.push('');
+
+    heading(r.updateTitle);
+    lines.push(r.updateLine1);
+    lines.push(r.updateLine2);
+    lines.push(r.privacy);
+    lines.push('');
+    return lines.join('\n');
+  }
+
   return {
     DAY_MS,
     PROGRESS_SCALE,
@@ -642,6 +838,7 @@
     formatSessionWhen,
     formatDateTime,
     buildCsv,
+    buildOnDeviceReport,
     MILESTONE_TEXT,
     milestoneText,
     dateKeyFromEpoch,

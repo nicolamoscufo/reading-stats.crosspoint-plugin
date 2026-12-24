@@ -16,7 +16,7 @@ the session history that CrossPoint already saves on the microSD.
 - **E-ink image**: creates a 480x800 2-bit (4 gray levels) BMP and saves it to
   `/images/reading-stats.bmp`, readable offline on the device from
   **Browse Files → images → reading-stats.bmp**.
-- Italian and English UI and on-device pages (automatic detection + IT/EN toggle).
+- Italian and English UI and on-device dashboard (automatic detection + IT/EN toggle).
 
 ## Come funziona (Italiano)
 
@@ -30,33 +30,29 @@ the session history that CrossPoint already saves on the microSD.
   grigio in `/images/reading-stats.bmp`, leggibile sul Picco senza Wi-Fi.
 - Interfaccia in italiano e inglese con rilevamento automatico e pulsante IT/EN.
 
-## View stats directly on the reader (offline)
+## View stats directly from the plugin menu (offline)
 
-The firmware plugin API does not allow custom dynamic screens on the e-ink
-display, so the plugin renders a **4-page graphical dashboard** sized for the
-480×800 4-gray screen and stores it on the microSD:
+On the e-ink display, open **Home → Plugins → Reading Stats (Offline)**. The
+reader's native plugin text viewer opens a paged dashboard rendered in your
+**reading font** (Libron/Noto/etc. at your reader font size), with **bold
+headings** and a clean compact layout:
 
-```text
-/images/reading-stats/
-  01-overview.bmp       totals, today + goal, streak, last 14 days, best session
-  02-calendar.bmp       20-week reading calendar, last 30 days, monthly history
-  03-books.bmp          book cards with progress bars, recent sessions
-  04-achievements.bmp   hour/weekday charts and achievements
-```
+- updated time and period
+- total reading time, sessions, active days, daily average
+- current streak and record, last 7 days
+- today's time and daily goal status
+- books started/finished with per-book progress, time and sessions
+- last 14 days (day-by-day reading time)
+- achievements unlocked and next targets
+- recent sessions with time, duration and progress
+- short refresh instructions
 
-Open **Browse Files → images → reading-stats → 01-overview.bmp** on the device.
-The reader's image viewer loads the sibling pages: **swipe left/right** (or use
-the side buttons) to move through the four pages. Everything is stored locally
-and works completely offline, with no browser and no Wi-Fi.
-
-The plugin also writes a short pointer into its own `README.md`, so selecting
-**Home → Plugins → Reading Stats (Offline)** tells you where the graphical
-dashboard is; `/images/reading-stats.bmp` is updated with page 1 as a shortcut.
-
-The pages are regenerated automatically whenever you open the dashboard in the
-reader's local WebUI from **File Transfer → Join Network** (or **Create
-Hotspot**). The **Update Picco pages** button forces a refresh from the browser
-and shows previews of all four pages.
+The plugin writes this dashboard into its own `README.md` automatically whenever
+you open the WebUI dashboard (or press **Update Picco summary**). It stays on the
+microSD and updates only when you open the local dashboard; no browser or Wi-Fi
+is needed to read it. The firmware plugin API does not allow custom dynamic
+screens on the e-ink display, so this native text dashboard is the on-device
+interface; the browser dashboard remains available for charts and CSV export.
 
 ## How to open the dashboard
 
@@ -69,12 +65,12 @@ CrossPoint records a session when you read for at least 10 seconds and turn at
 least one page forward. If no session exists yet, read a few pages and press
 **Refresh**.
 
-## Graphical pages for the Picco
+## On-device dashboard refresh
 
-Opening the dashboard automatically regenerates the four 480×800 2-bit (4 gray
-levels) pages in `/images/reading-stats/` plus the page-1 shortcut
-`/images/reading-stats.bmp`. The **Update Picco pages** button forces a refresh
-and shows previews of all four pages.
+Opening the browser dashboard automatically rewrites the on-device dashboard in
+`README.md` (visible at **Home → Plugins → Reading Stats (Offline)**). The
+**Update Picco summary** button forces a refresh and shows a preview of the
+text that will appear on the reader.
 
 ## Data and privacy
 

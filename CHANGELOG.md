@@ -4,7 +4,23 @@ All notable changes to Reading Stats (Offline) are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
-## [1.0.2] — 2026-12-24
+## [1.1.0] — 2026-12-24
+
+### Changed
+
+- Redesigned the on-device experience around the **plugin menu**: opening
+  **Home → Plugins → Reading Stats (Offline)** now shows a readable paged
+  dashboard directly in the reader's own font, with **bold headings** and short
+  sections (total, today + goal, streak, books with progress, last 14 days,
+  achievements, recent sessions).
+- The dashboard is written automatically into the plugin's local `README.md`
+  whenever the WebUI dashboard is opened; the toolbar button **Update Picco
+  summary** forces a refresh and previews the text.
+- Removed the unreadable 480×800 image pages and their `/images/reading-stats/`
+  output; no need to browse images. `/images/reading-stats.bmp` is no longer
+  written by the plugin.
+
+## [1.1.0] — 2026-12-24
 
 ### Changed
 

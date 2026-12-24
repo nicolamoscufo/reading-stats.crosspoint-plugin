@@ -9,9 +9,6 @@ CrossPoint.registerPlugin(async (container, api) => {
   'use strict';
 
   const DATA_PATH = '/.crosspoint/reading_sessions.jsonl';
-  const BMP_PATH = '/images/reading-stats.bmp';
-  const PAGES_DIR = '/images/reading-stats';
-  const PAGE_FILES = ['01-overview.bmp', '02-calendar.bmp', '03-books.bmp', '04-achievements.bmp'];
   const BMP_W = 480;
   const BMP_H = 800;
   const LANG_KEY = 'cpReadingStatsLang';
@@ -97,10 +94,10 @@ CrossPoint.registerPlugin(async (container, api) => {
       bestDay: 'Migliore giornata',
       bestSession: 'Migliore sessione',
       exportCsv: '⬇ Esporta CSV',
-      saveBmp: '▤ Aggiorna pagine per il Picco',
+      saveBmp: '▤ Aggiorna riepilogo sul Picco',
       noDataLeaves: 'Nessun dato lascia il dispositivo',
-      onDeviceHint: 'Sul Picco: apri Browse Files → images → reading-stats → 01-overview.bmp e scorri a sinistra/destra per le 4 pagine grafiche. Si aggiornano automaticamente quando apri questa dashboard.',
-      onDeviceAutoOk: '4 pagine grafiche sul Picco aggiornate.',
+      onDeviceHint: 'Sul Picco apri Home → Plugins → Reading Stats (Offline): il riepilogo viene scritto qui con il font di lettura e le intestazioni in grassetto. Si aggiorna automaticamente quando apri questa dashboard.',
+      onDeviceAutoOk: 'Riepilogo sul Picco aggiornato.',
       onDeviceAutoError: 'Aggiornamento file sul Picco non riuscito: {msg}',
       csvExported: 'CSV esportato: {name}',
       last30: 'Ultimi 30 giorni',
@@ -140,13 +137,13 @@ CrossPoint.registerPlugin(async (container, api) => {
       sessionProgress: '+{pct}%',
       footer: 'Sorgente: {path} · tutto elaborato nel browser, nessun server e nessun account.',
       csvBom: 'Statistiche di lettura',
-      bmpPreparing: 'Genero le 4 pagine grafiche per il Picco…',
-      bmpSaved: '4 pagine grafiche aggiornate sul Picco.',
+      bmpPreparing: 'Aggiorno il riepilogo sul Picco…',
+      bmpSaved: 'Riepilogo sul Picco aggiornato.',
       bmpError: 'Errore immagine: {msg}',
       bmpSaveSdError: 'Salvataggio su SD non riuscito: {msg}',
-      bmpReadyTitle: 'Pagine per il Picco aggiornate',
-      bmpSavedIn: 'Salvate in /images/reading-stats/ (copertina in /images/reading-stats.bmp).',
-      bmpOpenHint: 'Sul Picco: Browse Files → images → reading-stats → 01-overview.bmp; scorri per calendario, libri e traguardi. Tutto offline.',
+      bmpReadyTitle: 'Riepilogo sul Picco aggiornato',
+      bmpSavedIn: 'Scritto in README.md del plugin: aprilo sul Picco da Home → Plugins → Reading Stats (Offline).',
+      bmpOpenHint: 'Il riepilogo usa il font di lettura e le intestazioni in grassetto; scorri le pagine con swipe o tasti. Tutto offline.',
       bmpDownload: 'Scarica anche sul browser',
       bmpPreviewAlt: 'Anteprima scheda statistiche per Picco',
       bmpKicker: 'CROSSPOINT · PICCO',
@@ -245,10 +242,10 @@ CrossPoint.registerPlugin(async (container, api) => {
       bestDay: 'Best day',
       bestSession: 'Best session',
       exportCsv: '⬇ Export CSV',
-      saveBmp: '▤ Update Picco pages',
+      saveBmp: '▤ Update Picco summary',
       noDataLeaves: 'No data leaves the device',
-      onDeviceHint: 'On the Picco: open Browse Files → images → reading-stats → 01-overview.bmp and swipe left/right through the 4 graphical pages. They refresh automatically when you open this dashboard.',
-      onDeviceAutoOk: '4 graphical pages updated on the Picco.',
+      onDeviceHint: 'On the Picco open Home → Plugins → Reading Stats (Offline): the summary is written here in the reader font with bold headings. It refreshes automatically when you open this dashboard.',
+      onDeviceAutoOk: 'Picco summary updated.',
       onDeviceAutoError: 'Could not update files on the Picco: {msg}',
       csvExported: 'CSV exported: {name}',
       last30: 'Last 30 days',
@@ -287,13 +284,13 @@ CrossPoint.registerPlugin(async (container, api) => {
       sessionFinished: 'Finished',
       sessionProgress: '+{pct}%',
       footer: 'Source: {path} · everything runs in your browser, no server and no account.',
-      bmpPreparing: 'Rendering the 4 graphical pages for the Picco…',
-      bmpSaved: '4 graphical pages updated on the Picco.',
+      bmpPreparing: 'Updating the Picco summary…',
+      bmpSaved: 'Picco summary updated.',
       bmpError: 'Image error: {msg}',
       bmpSaveSdError: 'SD write failed: {msg}',
-      bmpReadyTitle: 'Picco pages updated',
-      bmpSavedIn: 'Saved to /images/reading-stats/ (cover in /images/reading-stats.bmp).',
-      bmpOpenHint: 'On the Picco: Browse Files → images → reading-stats → 01-overview.bmp; swipe through calendar, books and achievements. Fully offline.',
+      bmpReadyTitle: 'Picco summary updated',
+      bmpSavedIn: 'Written to the plugin README.md: open it on the Picco from Home → Plugins → Reading Stats (Offline).',
+      bmpOpenHint: 'The summary uses the reader font and bold headings; swipe or use the buttons to page through it. Fully offline.',
       bmpDownload: 'Also download in browser',
       bmpPreviewAlt: 'Reading stats sheet preview for Picco',
       bmpKicker: 'CROSSPOINT · PICCO',
@@ -978,563 +975,6 @@ CrossPoint.registerPlugin(async (container, api) => {
     showAction(t('csvExported', { name: a.download }), true);
   }
 
-  /* ---------- Graphical 480x800 2-bit (4 gray levels) Picco pages ---------- */
-  const PAGE_W = 480;
-  const PAGE_H = 800;
-  const PAGE_SS = 2;
-  const COL = { black: '#000000', dark: '#555555', light: '#aaaaaa', white: '#ffffff' };
-  const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
-  const SERIF = 'Georgia, "Times New Roman", serif';
-
-  function pad2(n) { return String(n).padStart(2, '0'); }
-
-  function makePage() {
-    const canvas = document.createElement('canvas');
-    canvas.width = PAGE_W * PAGE_SS;
-    canvas.height = PAGE_H * PAGE_SS;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error('Canvas unavailable');
-    ctx.scale(PAGE_SS, PAGE_SS);
-    ctx.fillStyle = COL.white;
-    ctx.fillRect(0, 0, PAGE_W, PAGE_H);
-    ctx.textBaseline = 'alphabetic';
-    return { canvas, ctx };
-  }
-
-  function bmpFont(ctx, px, weight, family) {
-    ctx.font = (weight || 400) + ' ' + px + 'px ' + (family || SANS);
-  }
-
-  function bmpFit(ctx, text, maxWidth) {
-    const src = String(text == null ? '' : text);
-    if (ctx.measureText(src).width <= maxWidth) return src;
-    let out = src;
-    while (out.length > 1 && ctx.measureText(out + '…').width > maxWidth) out = out.slice(0, -1);
-    return out.trimEnd() + '…';
-  }
-
-  function bmpText(ctx, text, x, y, opts) {
-    const o = opts || {};
-    bmpFont(ctx, o.px || 10, o.weight || 400, o.family || SANS);
-    ctx.fillStyle = o.color || COL.black;
-    ctx.textAlign = o.align || 'left';
-    const str = o.maxWidth ? bmpFit(ctx, text, o.maxWidth) : String(text == null ? '' : text);
-    ctx.fillText(str, x, y);
-    ctx.textAlign = 'left';
-  }
-
-  function bmpRoundPath(ctx, x, y, w, h, r) {
-    const rr = Math.max(0, Math.min(r || 0, w / 2, h / 2));
-    ctx.beginPath();
-    ctx.moveTo(x + rr, y);
-    ctx.lineTo(x + w - rr, y);
-    ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
-    ctx.lineTo(x + w, y + h - rr);
-    ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
-    ctx.lineTo(x + rr, y + h);
-    ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
-    ctx.lineTo(x, y + rr);
-    ctx.quadraticCurveTo(x, y, x + rr, y);
-    ctx.closePath();
-  }
-
-  function bmpFill(ctx, x, y, w, h, r, color) {
-    bmpRoundPath(ctx, x, y, w, h, r);
-    ctx.fillStyle = color;
-    ctx.fill();
-  }
-
-  function bmpPanel(ctx, x, y, w, h, r, fillColor, borderColor, bw) {
-    bmpRoundPath(ctx, x, y, w, h, r);
-    ctx.fillStyle = borderColor;
-    ctx.fill();
-    bmpRoundPath(ctx, x + bw, y + bw, w - 2 * bw, h - 2 * bw, Math.max(0, r - bw));
-    ctx.fillStyle = fillColor;
-    ctx.fill();
-  }
-
-  function bmpStroke(ctx, x, y, w, h, r, color, lw) {
-    // Draw card borders as filled rings (solid in the 2-bit output; no dotted AA).
-    const bw = lw && lw < 1.5 ? 1 : 2;
-    bmpPanel(ctx, x, y, w, h, r, COL.white, color, bw);
-  }
-
-  function bmpLine(ctx, x1, y1, x2, y2, color, lw) {
-    ctx.strokeStyle = color;
-    ctx.lineWidth = lw || 1;
-    ctx.beginPath();
-    ctx.moveTo(x1, y1);
-    ctx.lineTo(x2, y2);
-    ctx.stroke();
-  }
-
-  function drawPageHeader(ctx, index, title, subtitle) {
-    bmpText(ctx, t('bmpKicker'), 28, 32, { px: 8.5, weight: 700, color: COL.dark });
-    bmpText(ctx, pad2(index + 1) + ' / 04', 452, 32, { px: 8.5, weight: 700, color: COL.dark, align: 'right' });
-    bmpText(ctx, title, 28, 69, { px: 29, weight: 700, family: SERIF, maxWidth: 424 });
-    bmpText(ctx, subtitle, 28, 92, { px: 10, color: COL.dark, maxWidth: 424 });
-    bmpLine(ctx, 28, 106, 452, 106, COL.black, 1.2);
-  }
-
-  function drawEmptyCard(ctx, y, text) {
-    bmpFill(ctx, 28, y, 424, 80, 14, COL.white);
-    bmpStroke(ctx, 28, y, 424, 80, 14, COL.light, 1.4);
-    bmpText(ctx, text, 240, y + 45, { px: 10, color: COL.dark, align: 'center', maxWidth: 380 });
-  }
-
-  function drawOverviewPage(ctx, stats, goalMin) {
-    drawPageHeader(ctx, 0, t('pOverviewTitle'), t('bmpRange', {
-      range: core.formatDateRange(stats, state.lang),
-      sessions: sessionCount(stats.totalSessions),
-      days: activeDaysLabel(stats.activeDays),
-    }));
-
-    // Hero card
-    bmpFill(ctx, 28, 120, 424, 158, 16, COL.black);
-    bmpText(ctx, t('pTotal'), 46, 146, { px: 8.5, weight: 700, color: COL.light });
-    bmpText(ctx, core.formatDurationCompact(stats.totalSeconds), 44, 198, {
-      px: 52, weight: 700, family: SERIF, color: COL.white, maxWidth: 250,
-    });
-    const best = stats.bestDay
-      ? t('pBestDay') + ': ' + core.formatDateKeyShort(stats.bestDay.key, state.lang) + ' · ' +
-        core.formatDuration(stats.bestDay.secs)
-      : '';
-    bmpText(ctx, best, 46, 226, { px: 8.5, color: COL.light, maxWidth: 250 });
-
-    // Today panel
-    bmpPanel(ctx, 310, 136, 128, 126, 12, COL.black, COL.light, 2);
-    bmpText(ctx, t('bmpToday'), 322, 158, { px: 8.5, weight: 700, color: COL.white });
-    bmpText(ctx, core.formatDurationCompact(stats.todaySeconds), 322, 190, {
-      px: 26, weight: 700, family: SERIF, color: COL.white, maxWidth: 104,
-    });
-    if (goalMin > 0) {
-      const pct = Math.min(1, stats.todaySeconds / (goalMin * 60));
-      bmpFill(ctx, 322, 200, 104, 7, 3, COL.dark);
-      if (pct > 0) bmpFill(ctx, 322, 200, Math.max(4, 104 * pct), 7, 3, COL.white);
-      bmpText(ctx, t('bmpGoal', { n: goalMin }), 322, 218, { px: 8, color: COL.light, maxWidth: 104 });
-      const status = stats.todaySeconds >= goalMin * 60
-        ? t('pGoalReached')
-        : t('pGoalLeft', { left: core.formatDuration(goalMin * 60 - stats.todaySeconds) });
-      bmpText(ctx, status, 322, 234, { px: 8, color: COL.light, maxWidth: 104 });
-    } else {
-      bmpText(ctx, t('goalNotSet'), 322, 220, { px: 8, color: COL.light, maxWidth: 104 });
-    }
-
-    // Four summary cards
-    const shortDay = state.lang === 'it' ? 'g' : 'd';
-    const cards = [
-      [t('bmpStreak'), stats.currentStreak + ' ' + shortDay, t('bmpRecord', { n: stats.longestStreak })],
-      [t('bmpFinished'), String(stats.booksFinished), t('bmpOfN', { n: stats.booksStarted })],
-      [t('bmpStarted'), String(stats.booksStarted), t('bmpCompleted', { n: stats.booksFinished })],
-      [t('bmpSessions'), String(stats.totalSessions),
-        t('bmpAvg', { dur: core.formatDurationCompact(stats.averagePerSessionSeconds) })],
-    ];
-    cards.forEach((c, i) => {
-      const x = 28 + i * 108;
-      bmpFill(ctx, x, 292, 100, 82, 13, COL.white);
-      bmpStroke(ctx, x, 292, 100, 82, 13, COL.light, 1.3);
-      bmpText(ctx, c[0], x + 8, 311, { px: 7.2, weight: 700, color: COL.dark, maxWidth: 84 });
-      bmpText(ctx, c[1], x + 8, 337, { px: 22, weight: 700, family: SERIF, maxWidth: 84 });
-      bmpText(ctx, c[2], x + 8, 358, { px: 7.4, color: COL.dark, maxWidth: 84 });
-    });
-
-    // Last 14 days card
-    bmpFill(ctx, 28, 388, 424, 194, 16, COL.white);
-    bmpStroke(ctx, 28, 388, 424, 194, 16, COL.light, 1.3);
-    bmpText(ctx, t('bmpLast14'), 44, 411, { px: 10, weight: 700 });
-    bmpText(ctx, core.formatDuration(stats.last14.reduce((sum, d) => sum + d.secs, 0)), 436, 411, {
-      px: 8.5, color: COL.dark, align: 'right',
-    });
-    const bars14 = stats.last14;
-    const max14 = Math.max(1, ...bars14.map((d) => d.secs));
-    const base14 = 548;
-    bmpLine(ctx, 44, base14, 436, base14, COL.dark, 1);
-    bars14.forEach((d, i) => {
-      const colW = 392 / bars14.length;
-      const barW = 16;
-      const x = 44 + i * colW + (colW - barW) / 2;
-      if (d.secs > 0) {
-        const h = Math.max(4, (d.secs / max14) * 92);
-        bmpFill(ctx, x, base14 - h, barW, h, 3, d.isToday ? COL.black : COL.dark);
-      } else {
-        bmpFill(ctx, x, base14 - 2, barW, 2, 1, COL.light);
-      }
-      bmpText(ctx, String(Number(d.key.slice(8, 10))), x + barW / 2, 564, {
-        px: 7.4, weight: d.isToday ? 700 : 400, color: d.isToday ? COL.black : COL.dark, align: 'center',
-      });
-    });
-
-    // Bottom two cards
-    bmpFill(ctx, 28, 596, 208, 112, 14, COL.white);
-    bmpStroke(ctx, 28, 596, 208, 112, 14, COL.light, 1.3);
-    bmpText(ctx, t('pBestSession'), 42, 618, { px: 8, weight: 700, color: COL.dark });
-    bmpText(ctx, stats.bestSession ? core.formatDurationCompact(stats.bestSession.secs) : '—', 42, 654, {
-      px: 24, weight: 700, family: SERIF, maxWidth: 180,
-    });
-    bmpText(ctx, stats.bestSession ? stats.bestSession.title : '', 42, 676, {
-      px: 8.2, color: COL.dark, maxWidth: 180,
-    });
-
-    bmpFill(ctx, 244, 596, 208, 112, 14, COL.white);
-    bmpStroke(ctx, 244, 596, 208, 112, 14, COL.light, 1.3);
-    bmpText(ctx, t('pLast7'), 258, 618, { px: 8, weight: 700, color: COL.dark });
-    bmpText(ctx, core.formatDurationCompact(stats.last7Seconds), 258, 654, {
-      px: 24, weight: 700, family: SERIF, maxWidth: 180,
-    });
-    bmpText(ctx, t('last7Sub', {
-      today: core.formatDurationCompact(stats.todaySeconds),
-      yesterday: core.formatDurationCompact(stats.yesterdaySeconds),
-    }), 258, 676, { px: 8.2, color: COL.dark, maxWidth: 180 });
-  }
-
-  function drawCalendarPage(ctx, stats) {
-    drawPageHeader(ctx, 1, t('pCalendarTitle'), t('pCalendarSub', {
-      days: activeDaysLabel(stats.activeDays),
-      record: stats.longestStreak,
-      recordWord: dayWord(stats.longestStreak),
-    }));
-
-    // Heatmap card
-    bmpFill(ctx, 28, 120, 424, 206, 16, COL.white);
-    bmpStroke(ctx, 28, 120, 424, 206, 16, COL.light, 1.3);
-    bmpText(ctx, t('pHeatTitle'), 42, 143, { px: 10, weight: 700 });
-    bmpText(ctx, t('pHeatSub'), 438, 143, { px: 8.2, color: COL.dark, align: 'right' });
-    const cell = 16;
-    const gap = 4;
-    const gridX = 42;
-    const gridY = 156;
-    const fills = [COL.white, COL.light, COL.dark, COL.black, COL.black];
-    stats.heatmap.weeks.forEach((week, ci) => {
-      week.days.forEach((day, ri) => {
-        const x = gridX + ci * (cell + gap);
-        const y = gridY + ri * (cell + gap);
-        if (day.isToday) {
-          bmpRoundPath(ctx, x - 1, y - 1, cell + 2, cell + 2, 4);
-          ctx.fillStyle = COL.black;
-          ctx.fill();
-          bmpRoundPath(ctx, x + 1, y + 1, cell - 2, cell - 2, 3);
-          ctx.fillStyle = fills[day.level];
-          ctx.fill();
-        } else {
-          bmpFill(ctx, x, y, cell, cell, 3, fills[day.level]);
-          if (day.level === 0 || day.future) bmpStroke(ctx, x, y, cell, cell, 3, COL.light, 1);
-        }
-      });
-    });
-    bmpText(ctx, t('pHeatLess'), 330, 311, { px: 8, color: COL.dark, align: 'right' });
-    [COL.white, COL.light, COL.dark, COL.black].forEach((c, i) => {
-      const x = 338 + i * 14;
-      bmpFill(ctx, x, 301, 10, 10, 2, c);
-      if (i === 0) bmpStroke(ctx, x, 301, 10, 10, 2, COL.light, 1);
-    });
-    bmpText(ctx, t('pHeatMore'), 438, 311, { px: 8, color: COL.dark, align: 'right' });
-
-    // Last 30 days card
-    bmpFill(ctx, 28, 338, 424, 170, 16, COL.white);
-    bmpStroke(ctx, 28, 338, 424, 170, 16, COL.light, 1.3);
-    bmpText(ctx, t('pLast30'), 44, 361, { px: 10, weight: 700 });
-    bmpText(ctx, core.formatDuration(stats.last30.reduce((sum, d) => sum + d.secs, 0)), 436, 361, {
-      px: 8.5, color: COL.dark, align: 'right',
-    });
-    const base30 = 476;
-    bmpLine(ctx, 44, base30, 436, base30, COL.dark, 1);
-    const max30 = Math.max(1, ...stats.last30.map((d) => d.secs));
-    const col30 = 392 / stats.last30.length;
-    const barW30 = 9;
-    stats.last30.forEach((d, i) => {
-      const x = 44 + i * col30 + (col30 - barW30) / 2;
-      if (d.secs > 0) {
-        const h = Math.max(3, (d.secs / max30) * 82);
-        bmpFill(ctx, x, base30 - h, barW30, h, 2, d.isToday ? COL.black : COL.dark);
-      } else {
-        bmpFill(ctx, x, base30 - 2, barW30, 2, 1, COL.light);
-      }
-    });
-    const first30 = stats.last30[0];
-    const mid30 = stats.last30[Math.floor((stats.last30.length - 1) / 2)];
-    const last30 = stats.last30[stats.last30.length - 1];
-    bmpText(ctx, core.formatDateKeyShort(first30.key, state.lang), 44, 493, { px: 7.5, color: COL.dark });
-    bmpText(ctx, core.formatDateKeyShort(mid30.key, state.lang), 240, 493, { px: 7.5, color: COL.dark, align: 'center' });
-    bmpText(ctx, core.formatDateKeyShort(last30.key, state.lang), 436, 493, { px: 7.5, color: COL.dark, align: 'right' });
-
-    // Monthly history card
-    bmpFill(ctx, 28, 520, 424, 188, 16, COL.white);
-    bmpStroke(ctx, 28, 520, 424, 188, 16, COL.light, 1.3);
-    bmpText(ctx, t('pMonthly'), 44, 544, { px: 10, weight: 700 });
-    const months = stats.monthly.slice().reverse().slice(0, 5);
-    const maxMonth = Math.max(1, ...months.map((m) => m.secs));
-    if (!months.length) {
-      bmpText(ctx, '—', 44, 580, { px: 10, color: COL.dark });
-    } else {
-      months.forEach((m, i) => {
-        const y = 566 + i * 27;
-        bmpText(ctx, core.formatMonthKeyLong(m.key, state.lang), 44, y + 13, {
-          px: 9.3, weight: 700, family: SERIF, maxWidth: 98,
-        });
-        bmpFill(ctx, 148, y + 4, 156, 8, 4, COL.light);
-        const w = Math.max(2, 156 * (m.secs / maxMonth));
-        bmpFill(ctx, 148, y + 4, w, 8, 4, COL.black);
-        bmpText(ctx, core.formatDurationCompact(m.secs) + ' · ' + sessionCount(m.sessions),
-          438, y + 13, { px: 8, color: COL.dark, align: 'right', maxWidth: 128 });
-      });
-    }
-  }
-
-  function drawBooksPage(ctx, stats) {
-    drawPageHeader(ctx, 2, t('pBooksTitle'), t('pBooksSub', {
-      started: stats.booksStarted,
-      finished: stats.booksFinished,
-      dur: core.formatDuration(stats.totalSeconds),
-    }));
-    const books = stats.books.slice().sort((a, b) => b.seconds - a.seconds);
-    const shown = books.slice(0, 4);
-    let listBottom = 120;
-    if (!shown.length) {
-      drawEmptyCard(ctx, 120, t('bmpNoBooks'));
-      listBottom = 200;
-    } else {
-      shown.forEach((b, i) => {
-        const y = 120 + i * 120;
-        bmpFill(ctx, 28, y, 424, 110, 14, COL.white);
-        bmpStroke(ctx, 28, y, 424, 110, 14, COL.light, 1.4);
-        bmpFill(ctx, 44, y + 18, 42, 42, 11, b.finished ? COL.black : COL.dark);
-        bmpText(ctx, (b.title || '?').trim().charAt(0).toUpperCase(), 65, y + 48, {
-          px: 21, weight: 700, family: SERIF, color: COL.white, align: 'center',
-        });
-        bmpText(ctx, b.title, 100, y + 31, { px: 14, weight: 700, family: SERIF, maxWidth: 250 });
-        if (b.finished) {
-          bmpFill(ctx, 368, y + 14, 70, 20, 10, COL.black);
-          bmpText(ctx, t('bmpBookFinished'), 403, y + 28, {
-            px: 8, weight: 700, color: COL.white, align: 'center', maxWidth: 66,
-          });
-        } else {
-          bmpText(ctx, b.progressPct + '%', 438, y + 31, {
-            px: 9, weight: 700, color: COL.dark, align: 'right',
-          });
-        }
-        bmpText(ctx, t('bookMeta', {
-          sessions: sessionCount(b.sessions),
-          dur: core.formatDuration(b.seconds),
-          last: t('lastReadShort', { date: core.formatDateKeyShort(b.lastDateKey, state.lang) }),
-        }), 100, y + 49, { px: 8.3, color: COL.dark, maxWidth: 330 });
-        bmpFill(ctx, 100, y + 63, 338, 8, 4, COL.light);
-        if (b.progressPct > 0) bmpFill(ctx, 100, y + 63, 338 * (b.progressPct / 100), 8, 4, COL.black);
-        listBottom = y + 110;
-      });
-    }
-
-    // Recent sessions card
-    const y0 = listBottom + 12;
-    const cardH = Math.max(86, 712 - y0);
-    bmpFill(ctx, 28, y0, 424, cardH, 14, COL.white);
-    bmpStroke(ctx, 28, y0, 424, cardH, 14, COL.light, 1.3);
-    bmpText(ctx, t('pSessionsTitle'), 42, y0 + 24, { px: 10, weight: 700 });
-    if (books.length > 4) {
-      bmpText(ctx, t('pMoreBooks', { n: books.length - 4 }), 438, y0 + 24, {
-        px: 8, color: COL.dark, align: 'right',
-      });
-    }
-    const maxRows = Math.max(1, Math.floor((cardH - 42) / 34));
-    const recent = stats.recent.slice(0, maxRows);
-    if (!recent.length) {
-      bmpText(ctx, t('noSessions'), 42, y0 + 52, { px: 9, color: COL.dark });
-    } else {
-      recent.forEach((s, j) => {
-        const ry = y0 + 38 + j * 34;
-        bmpText(ctx, s.title, 42, ry + 13, { px: 10.2, weight: 600, maxWidth: 318 });
-        bmpText(ctx, core.formatDuration(s.secs), 438, ry + 13, {
-          px: 10, weight: 700, align: 'right', maxWidth: 66,
-        });
-        bmpText(ctx, core.formatSessionWhen(s, state.lang), 42, ry + 26, { px: 7.8, color: COL.dark });
-        const status = s.to >= core.PROGRESS_SCALE
-          ? t('sessionFinished')
-          : t('sessionProgress', { pct: (Math.max(0, s.to - s.from) / 100).toFixed(1) });
-        bmpText(ctx, status, 438, ry + 26, { px: 7.8, color: COL.dark, align: 'right' });
-        if (j < recent.length - 1) bmpLine(ctx, 42, ry + 31, 438, ry + 31, COL.light, 0.6);
-      });
-    }
-  }
-
-  function drawActivityPage(ctx, stats) {
-    const achievedCount = stats.milestones.filter((m) => m.achieved).length;
-    drawPageHeader(ctx, 3, t('pPatternsTitle'), t('pPatternsSub', {
-      a: achievedCount, n: stats.milestones.length,
-    }));
-
-    // Hourly card
-    bmpFill(ctx, 28, 120, 424, 174, 16, COL.white);
-    bmpStroke(ctx, 28, 120, 424, 174, 16, COL.light, 1.3);
-    bmpText(ctx, t('pHourTitle'), 44, 144, { px: 10, weight: 700 });
-    bmpText(ctx, t('pHourSub'), 436, 144, { px: 8.2, color: COL.dark, align: 'right' });
-    const baseHour = 264;
-    bmpLine(ctx, 44, baseHour, 436, baseHour, COL.dark, 1);
-    const maxHour = Math.max(1, ...stats.hourly);
-    const maxHourIdx = stats.hourly.indexOf(Math.max(...stats.hourly));
-    const colHour = 392 / 24;
-    const barWHour = 9;
-    stats.hourly.forEach((secs, hour) => {
-      const x = 44 + hour * colHour + (colHour - barWHour) / 2;
-      if (secs > 0) {
-        const h = Math.max(3, (secs / maxHour) * 82);
-        bmpFill(ctx, x, baseHour - h, barWHour, h, 2, hour === maxHourIdx ? COL.black : COL.dark);
-      } else {
-        bmpFill(ctx, x, baseHour - 2, barWHour, 2, 1, COL.light);
-      }
-    });
-    [0, 6, 12, 18, 23].forEach((h) => {
-      const x = 44 + (h / 23) * 392;
-      bmpText(ctx, String(h), x, 280, {
-        px: 7.5, color: COL.dark, align: h === 0 ? 'left' : h === 23 ? 'right' : 'center',
-      });
-    });
-
-    // Weekday card
-    bmpFill(ctx, 28, 306, 424, 134, 16, COL.white);
-    bmpStroke(ctx, 28, 306, 424, 134, 16, COL.light, 1.3);
-    bmpText(ctx, t('pWeekTitle'), 44, 330, { px: 10, weight: 700 });
-    const baseWeek = 406;
-    bmpLine(ctx, 44, baseWeek, 436, baseWeek, COL.dark, 1);
-    const maxWeek = Math.max(1, ...stats.weekdayTotals);
-    const maxWeekIdx = stats.weekdayTotals.indexOf(Math.max(...stats.weekdayTotals));
-    const loc = core.LOCALES[state.lang] || core.LOCALES.en;
-    const dayLabels = state.lang === 'it'
-      ? ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom']
-      : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    for (let i = 0; i < 7; i++) {
-      const colW = 392 / 7;
-      const barW = 28;
-      const x = 44 + i * colW + (colW - barW) / 2;
-      const secs = stats.weekdayTotals[i];
-      if (secs > 0) {
-        const h = Math.max(3, (secs / maxWeek) * 48);
-        bmpFill(ctx, x, baseWeek - h, barW, h, 3, i === maxWeekIdx ? COL.black : COL.dark);
-      } else {
-        bmpFill(ctx, x, baseWeek - 2, barW, 2, 1, COL.light);
-      }
-      bmpText(ctx, dayLabels[i], x + barW / 2, 422, { px: 8, color: COL.dark, align: 'center' });
-    }
-
-    // Achievements card
-    bmpFill(ctx, 28, 452, 424, 260, 16, COL.white);
-    bmpStroke(ctx, 28, 452, 424, 260, 16, COL.light, 1.3);
-    bmpText(ctx, t('pAchievementsTitle'), 44, 476, { px: 10, weight: 700 });
-    bmpText(ctx, achievedCount + ' / ' + stats.milestones.length, 436, 476, {
-      px: 9, weight: 700, color: COL.dark, align: 'right',
-    });
-    const sorted = stats.milestones.map((m, i) => ({ ...m, i }))
-      .sort((a, b) => (Number(b.achieved) - Number(a.achieved)) || (a.i - b.i));
-    const items = sorted.slice(0, 10);
-    items.forEach((m, idx) => {
-      const col = idx % 2;
-      const row = Math.floor(idx / 2);
-      const x = 42 + col * 202;
-      const y = 488 + row * 44;
-      bmpFill(ctx, x, y, 194, 38, 10, m.achieved ? COL.black : COL.white);
-      if (!m.achieved) bmpStroke(ctx, x, y, 194, 38, 10, COL.light, 1.2);
-      bmpText(ctx, m.icon, x + 14, y + 25, {
-        px: 14, color: m.achieved ? COL.white : COL.dark, align: 'center',
-      });
-      const [title, desc] = msText(m.id);
-      bmpText(ctx, title, x + 28, y + 16, {
-        px: 8.4, weight: 700, color: m.achieved ? COL.white : COL.black, maxWidth: 156,
-      });
-      bmpText(ctx, desc, x + 28, y + 30, {
-        px: 7, color: m.achieved ? COL.light : COL.dark, maxWidth: 156,
-      });
-    });
-  }
-
-  function canvasToBmp2Bit(canvas) {
-    const ctx = canvas.getContext('2d');
-    const src = ctx.getImageData(0, 0, PAGE_W * PAGE_SS, PAGE_H * PAGE_SS).data;
-    const gray = new Float32Array(PAGE_W * PAGE_H);
-    const srcW = PAGE_W * PAGE_SS;
-    for (let y = 0; y < PAGE_H; y++) {
-      for (let x = 0; x < PAGE_W; x++) {
-        let sum = 0;
-        for (let dy = 0; dy < 2; dy++) {
-          for (let dx = 0; dx < 2; dx++) {
-            const off = (((y * 2 + dy) * srcW) + (x * 2 + dx)) * 4;
-            sum += 0.299 * src[off] + 0.587 * src[off + 1] + 0.114 * src[off + 2];
-          }
-        }
-        gray[y * PAGE_W + x] = sum / 4;
-      }
-    }
-    const levels = [0, 85, 170, 255];
-    const clamp255 = (v) => (v < 0 ? 0 : v > 255 ? 255 : v);
-    for (let y = 0; y < PAGE_H; y++) {
-      for (let x = 0; x < PAGE_W; x++) {
-        const i = y * PAGE_W + x;
-        const old = clamp255(gray[i]);
-        let best = 0;
-        let bestDist = 999;
-        for (let k = 0; k < 4; k++) {
-          const d = Math.abs(old - levels[k]);
-          if (d < bestDist) { bestDist = d; best = k; }
-        }
-        gray[i] = best;
-        const err = old - levels[best];
-        if (x + 1 < PAGE_W) gray[i + 1] = clamp255(gray[i + 1] + err * 7 / 16);
-        if (y + 1 < PAGE_H) {
-          if (x > 0) gray[i + PAGE_W - 1] = clamp255(gray[i + PAGE_W - 1] + err * 3 / 16);
-          gray[i + PAGE_W] = clamp255(gray[i + PAGE_W] + err * 5 / 16);
-          if (x + 1 < PAGE_W) gray[i + PAGE_W + 1] = clamp255(gray[i + PAGE_W + 1] + err * 1 / 16);
-        }
-      }
-    }
-    const rowBytes = ((PAGE_W * 2 + 31) / 32 | 0) * 4;
-    const paletteSize = 4 * 4;
-    const headerSize = 54 + paletteSize;
-    const imageSize = rowBytes * PAGE_H;
-    const bytes = new Uint8Array(headerSize + imageSize);
-    const put32 = (o, v) => {
-      bytes[o] = v & 255; bytes[o + 1] = (v >> 8) & 255;
-      bytes[o + 2] = (v >> 16) & 255; bytes[o + 3] = (v >>> 24) & 255;
-    };
-    const put16 = (o, v) => { bytes[o] = v & 255; bytes[o + 1] = (v >> 8) & 255; };
-    bytes[0] = 0x42; bytes[1] = 0x4D;
-    put32(2, headerSize + imageSize);
-    put32(10, headerSize);
-    put32(14, 40);
-    put32(18, PAGE_W);
-    put32(22, PAGE_H);
-    put16(26, 1);
-    put16(28, 2);
-    put32(30, 0);
-    put32(34, imageSize);
-    put32(38, 2835);
-    put32(42, 2835);
-    put32(46, 4);
-    put32(50, 4);
-    for (let k = 0; k < 4; k++) {
-      bytes[54 + k * 4] = levels[k];
-      bytes[54 + k * 4 + 1] = levels[k];
-      bytes[54 + k * 4 + 2] = levels[k];
-      bytes[54 + k * 4 + 3] = 0;
-    }
-    const pixelBase = headerSize;
-    for (let outRow = 0; outRow < PAGE_H; outRow++) {
-      const y = PAGE_H - 1 - outRow;
-      const rowOff = pixelBase + outRow * rowBytes;
-      for (let x = 0; x < PAGE_W; x++) {
-        const idx = gray[y * PAGE_W + x];
-        bytes[rowOff + (x >> 2)] |= (idx & 3) << (6 - 2 * (x & 3));
-      }
-    }
-    return bytes;
-  }
-
-  function buildPiccoPages(stats, goalMin) {
-    const renderers = [drawOverviewPage, drawCalendarPage, drawBooksPage, drawActivityPage];
-    return renderers.map((draw, i) => {
-      const page = makePage();
-      draw(page.ctx, stats, goalMin);
-      const bytes = canvasToBmp2Bit(page.canvas);
-      return { name: PAGE_FILES[i], bytes, canvas: page.canvas };
-    });
-  }
-
   function bytesToBase64(bytes) {
     let binary = '';
     const chunk = 0x8000;
@@ -1548,67 +988,20 @@ CrossPoint.registerPlugin(async (container, api) => {
     return bytesToBase64(new TextEncoder().encode(String(text)));
   }
 
-  function buildOnDeviceReadme(stats) {
-    const lines = [];
-    lines.push(t('pOnDeviceReadmeTitle'));
-    lines.push('='.repeat(30));
-    lines.push(t('pOnDeviceReadmeOpen'));
-    lines.push('');
-    lines.push(t('pOnDeviceReadmeSwipe'));
-    lines.push('  01-overview.bmp      ' + t('pPage1'));
-    lines.push('  02-calendar.bmp      ' + t('pPage2'));
-    lines.push('  03-books.bmp         ' + t('pPage3'));
-    lines.push('  04-achievements.bmp  ' + t('pPage4'));
-    lines.push('');
-    lines.push(t('bmpGenerated', { date: core.formatDateTime(stats.nowMs, stats.tzOffset, state.lang) }));
-    lines.push(t('pOnDeviceReadmeRefresh'));
-    lines.push(t('pOnDeviceReadmePrivacy'));
-    lines.push('');
-    return lines.join('\n');
-  }
-
-  function previewDataUrl(canvas) {
-    const c = document.createElement('canvas');
-    c.width = 240;
-    c.height = 400;
-    c.getContext('2d').drawImage(canvas, 0, 0, 240, 400);
-    return c.toDataURL('image/png');
-  }
-
   async function syncOnDevice() {
     if (!state.stats) throw new Error('No stats loaded');
     const dirRaw = typeof api.dir === 'string' && api.dir.startsWith('/') ? api.dir.replace(/\/+$/, '') : '';
     const readmePath = (dirRaw || '/.crosspoint/plugins/reading-stats') + '/README.md';
-    const pages = buildPiccoPages(state.stats, state.goalMin);
-    let written = 0;
-    let coverOk = false;
-    let readmeOk = false;
-    let firstError = null;
+    const report = core.buildOnDeviceReport(state.stats, state.lang, state.goalMin);
+    const result = await api.writeFile(readmePath, textToBase64(report));
+    return {
+      bytes: result && result.bytes ? result.bytes : new TextEncoder().encode(report).length,
+      report,
+    };
+  }
 
-    for (const page of pages) {
-      try {
-        await api.writeFile(PAGES_DIR + '/' + page.name, bytesToBase64(page.bytes));
-        written++;
-      } catch (e) {
-        if (!firstError) firstError = e;
-      }
-    }
-    if (pages[0]) {
-      try {
-        await api.writeFile(BMP_PATH, bytesToBase64(pages[0].bytes));
-        coverOk = true;
-      } catch (e) {
-        if (!firstError) firstError = e;
-      }
-    }
-    try {
-      await api.writeFile(readmePath, textToBase64(buildOnDeviceReadme(state.stats)));
-      readmeOk = true;
-    } catch (e) {
-      if (!firstError) firstError = e;
-    }
-    if (written === 0) throw firstError || new Error('write failed');
-    return { pages, pagesWritten: written, coverOk, readmeOk, error: firstError };
+  function visibleReport(report) {
+    return String(report).replace(/\x01/g, '');
   }
 
   async function savePiccoBmp() {
@@ -1621,23 +1014,15 @@ CrossPoint.registerPlugin(async (container, api) => {
       const resultEl = $('rs-bmp-result');
       if (resultEl) {
         resultEl.hidden = false;
-        const urls = result.pages.map((p) => previewDataUrl(p.canvas));
-        const labels = [t('pPage1'), t('pPage2'), t('pPage3'), t('pPage4')];
         resultEl.innerHTML = `
           <div class="rs-bmp-text">
-            <h3>${esc(t('bmpReadyTitle'))}</h3>
+            <h3>${esc(t('bmpReadyTitle'))} (${Math.max(1, Math.round(result.bytes / 1024))} KB)</h3>
             <p>${esc(t('bmpSavedIn'))}</p>
             <p class="rs-muted">${esc(t('bmpOpenHint'))}</p>
-          </div>
-          <div class="rs-pages">
-            ${urls.map((u, i) => `<figure><img src="${u}" alt="${esc(labels[i])}"><figcaption>${esc(result.pages[i].name)} · ${esc(labels[i])}</figcaption></figure>`).join('')}
+            <pre class="rs-report-preview">${esc(visibleReport(result.report))}</pre>
           </div>`;
       }
-      if (result.error) {
-        showAction(t('onDeviceAutoError', { msg: String((result.error && result.error.message) || result.error) }), false);
-      } else {
-        showAction(t('bmpSaved'), true);
-      }
+      showAction(t('bmpSaved'), true);
     } catch (e) {
       showAction(t('bmpError', { msg: String((e && e.message) || e) }), false);
     } finally {

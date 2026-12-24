@@ -563,6 +563,20 @@ button.rs-heat-cell:hover { filter: brightness(0.92); }
 .rs-bmp-text { flex: 1 1 230px; min-width: 0; }
 .rs-bmp-text h3 { margin: 0 0 6px; font-family: Georgia, "Times New Roman", serif; font-size: 19px; }
 .rs-bmp-text p { margin: 7px 0; font-size: 13px; }
+.rs-report-preview {
+  margin: 10px 0 0;
+  padding: 12px 14px;
+  max-height: 420px;
+  overflow: auto;
+  background: var(--rs-card);
+  border: 1px solid var(--rs-line);
+  border-radius: 10px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 13px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .rs-pages {
   flex: 1 1 100%;
   display: grid;

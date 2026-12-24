@@ -178,3 +178,55 @@ test('empty input produces safe zeroed stats', () => {
   assert.equal(stats.milestones.filter((m) => m.achieved).length, 0);
 });
 
+
+test('on-device dashboard uses bold headings, readable sections and correct grammar', () => {
+  const { stats } = fixtureStats();
+  const it = core.buildOnDeviceReport(stats, 'it', 30);
+  const en = core.buildOnDeviceReport(stats, 'en', 30);
+  assert.ok(it.includes('\x01Statistiche di lettura\n'));
+  assert.ok(it.includes('\x01Tempo totale\n'));
+  assert.ok(it.includes('7 h 05 min in 13 sessioni'));
+  assert.ok(it.includes('13 giorni attivi'));
+  assert.ok(it.includes('Serie: 5 giorni (record 6 giorni)'));
+  assert.ok(it.includes('50 min su obiettivo 30 min\nObiettivo raggiunto'));
+  assert.ok(it.includes('3 iniziati • 1 finito'));
+  assert.ok(it.includes('• Il nome della rosa\n  Finito • 3 h 30 min • 6 sessioni'));
+  assert.ok(it.includes('\x01Ultimi 14 giorni\n'));
+  assert.ok(it.includes('• 12 dic — 50 min'));
+  assert.ok(it.includes('\x01Traguardi (6/15)\n'));
+  assert.ok(it.includes('\x01Ultime sessioni\n'));
+  assert.ok(it.includes('File Transfer > Plugins > Reading Stats (Offline).'));
+  assert.ok(en.includes('\x01Reading stats\n'));
+  assert.ok(en.includes('7 h 05 min in 13 sessions'));
+  assert.ok(en.includes('3 started • 1 finished'));
+  assert.ok(en.includes('Finished • 3 h 30 min • 6 sessions'));
+  assert.ok(en.includes('\x01Achievements (6/15)\n'));
+  const noGoal = core.buildOnDeviceReport(stats, 'en', 0);
+  assert.ok(noGoal.includes('50 min\n'));
+  assert.ok(!noGoal.includes('of goal'));
+  // Every heading line starts with the bold marker at byte 0.
+  for (const line of it.split('\n')) {
+    if (/^(Tempo totale|Oggi|Libri|Ultimi 14 giorni|Traguardi|Ultime sessioni|Per aggiornare)/.test(line)) {
+      assert.fail('heading missing bold marker: ' + line);
+    }
+  }
+});
+
+test('on-device dashboard stays below the 16 KiB README cap', () => {
+  const rows = [];
+  for (let i = 0; i < 80; i++) {
+    rows.push(JSON.stringify({
+      start: Date.UTC(2026, 10, 1 + (i % 20), 10) / 1000,
+      secs: 600,
+      tz: 60,
+      from: 0,
+      to: 100,
+      title: 'Libro numero ' + i + ' con un titolo molto lungo per testare il limite',
+      path: '/books/book-' + i + '.epub',
+    }));
+  }
+  const stats = core.computeStats(core.parseSessions(rows.join('\n')), opts);
+  const report = core.buildOnDeviceReport(stats, 'it', 30);
+  assert.ok(new TextEncoder().encode(report).length < 16000);
+  assert.ok(report.includes('... +74'));
+});
