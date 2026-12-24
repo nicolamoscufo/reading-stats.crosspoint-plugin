@@ -10,12 +10,13 @@ history that CrossPoint already writes to the microSD
 served by the reader's own WebUI.
 
 <p align="center">
-  <img src="docs/screenshots/dashboard-it.png" alt="Reading Stats dashboard on mobile (Italian)" width="300">
-  <img src="docs/screenshots/picco-sheet.png" alt="Offline 480x800 e-ink summary sheet" width="300">
+  <img src="docs/screenshots/dashboard-mobile-en.png" alt="Reading Stats dashboard on mobile (English)" width="300">
+  <img src="docs/screenshots/picco-sheet.png" alt="Offline 480x800 e-ink summary sheet (English)" width="300">
 </p>
 <p align="center">
-  <img src="docs/screenshots/dashboard-en.png" alt="Reading Stats dashboard on desktop (English)" width="720">
+  <img src="docs/screenshots/dashboard-desktop-en.png" alt="Reading Stats dashboard on desktop (English)" width="720">
 </p>
+<p align="center"><em>Repository screenshots use synthetic demo data and the English interface.</em></p>
 
 ## Features
 
