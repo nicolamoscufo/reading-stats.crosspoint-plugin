@@ -4,3 +4,5 @@ Thumbs.db
 *.log
 *.tmp
 .env
+build/
+.cache/

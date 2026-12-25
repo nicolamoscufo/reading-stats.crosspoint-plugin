@@ -4,6 +4,28 @@ All notable changes to Reading Stats (Offline) are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] — 2026-12-25
+
+### Added
+
+- **Native Dessen app** (`app.bin`) for CrossPoint firmware with the Dessen
+  runtime: a real e-ink screen with **Overview**, **Calendar** and **Books**
+  tabs, touch and button navigation, English/Italian labels, and a 20-week
+  heatmap + weekday chart.
+- Offline screen tests (`tests/app.scenarios`, goldens at 480×800, other sizes
+  rendered during the walk) and a reproducible RISC-V C build script
+  (`tools/build-dessen-app.sh`).
+- New `tools/test-dessen-app.sh` and CI job for the Dessen app.
+
+### Changed
+
+- The plugin now ships a native `app.bin`; Dessen-enabled firmware launches it
+  from **Home → Plugins → Reading Stats (Offline)** before the README/catalog.
+- `manifest.json` payload includes `app.bin`; validation checks its Dessen
+  header and memory budget.
+- Refreshed plugin documentation and README; WebUI dashboard and README fallback
+  remain for older firmware and browser use.
+
 ## [1.2.0] — 2026-12-24
 
 ### Added

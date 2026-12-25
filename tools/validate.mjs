@@ -108,6 +108,27 @@ if (manifest) {
   }
 }
 
+// Optional native Dessen app: validate its image header.
+if (manifest && Array.isArray(manifest.files) && manifest.files.includes('app.bin')) {
+  const appPath = path.join(payloadDir, 'app.bin');
+  if (fs.existsSync(appPath)) {
+    const data = fs.readFileSync(appPath);
+    if (data.length < 16) {
+      fail('app.bin is shorter than the Dessen header');
+    } else {
+      const magic = data.readUInt32LE(0);
+      const memSize = data.readUInt32LE(4);
+      const api = data.readUInt32LE(12);
+      if (magic !== 0x314e5344) fail(`app.bin has bad Dessen magic 0x${magic.toString(16)}`);
+      if ((api & 0x7fffffff) !== 1) fail(`app.bin unsupported Dessen API version 0x${api.toString(16)}`);
+      if (memSize < data.length || memSize > 128 * 1024) {
+        fail(`app.bin memory request ${memSize} out of range (image ${data.length})`);
+      }
+      pass(`Dessen app: ${data.length} bytes, ${memSize} bytes memory, API v${api & 0x7fffffff}`);
+    }
+  }
+}
+
 // Runtime JS syntax and privacy checks.
 for (const file of ['plugin.js', 'core.js']) {
   const full = path.join(payloadDir, file);
@@ -132,6 +153,7 @@ if (fs.existsSync(payloadDir)) {
 // Tests must exist and pass (invoked separately by `npm test`; here just check presence).
 if (!fs.existsSync(path.join(ROOT, 'tests', 'core.test.js'))) fail('missing tests/core.test.js');
 if (!fs.existsSync(path.join(ROOT, 'tests', 'fixtures', 'reading_sessions.jsonl'))) fail('missing test fixture');
+if (!fs.existsSync(path.join(ROOT, 'tests', 'app.scenarios'))) fail('missing tests/app.scenarios');
 
 if (errors.length) {
   console.error('Validation FAILED:');

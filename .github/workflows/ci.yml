@@ -19,3 +19,19 @@ jobs:
         run: node tools/validate.mjs
       - name: Run unit tests
         run: node --test tests/*.test.js
+
+  app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install RISC-V GCC and Dessen CLI
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-riscv64-unknown-elf
+          curl -fsSL https://raw.githubusercontent.com/Free-Ink/dessen-cli/main/install.sh \
+            | DSN_INSTALL_DIR="$RUNNER_TEMP/dsn" sh
+          echo "$RUNNER_TEMP/dsn" >> "$GITHUB_PATH"
+      - name: Build and screen-test the Dessen app
+        env:
+          DESSEN_REPO: https://github.com/Free-Ink/dessen.git
+        run: tools/test-dessen-app.sh

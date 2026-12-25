@@ -1,0 +1,8 @@
+{
+  "title": "Reading Stats (Offline)",
+  "description": "Native offline reading statistics: overview, calendar and books",
+  "id": "com.nicolamoscufo.readingstats",
+  "version": "1.3.0",
+  "authors": ["Nicola Moscufo"],
+  "website": "https://github.com/nicolamoscufo/reading-stats.crosspoint-plugin"
+}

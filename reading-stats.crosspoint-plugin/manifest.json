@@ -1,9 +1,9 @@
 {
   "name": "reading-stats",
   "title": "Reading Stats (Offline)",
-  "description": "100% offline reading stats: daily time, streaks, finished books, calendar, goals, CSV and a 480x800 e-ink summary image.",
+  "description": "100% offline reading stats: native e-ink app (overview, calendar, books) plus local web dashboard, CSV and daily goal.",
   "author": "Nicola Moscufo",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "mount": "settings",
   "compatibility": {
     "firmware_family": [
@@ -13,6 +13,7 @@
   },
   "files": [
     "manifest.json",
+    "app.bin",
     "plugin.js",
     "core.js",
     "style.css",

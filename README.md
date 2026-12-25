@@ -1,110 +1,129 @@
 # Reading Stats (Offline) — CrossPoint Reader plugin
 
-A **100% local and offline** reading-stats dashboard for
+A **100% local and offline** reading-statistics plugin for
 [CrossPoint Reader](https://crosspointreader.com), designed for the BOOX Picco
-(480×800, 4 gray levels) and any other CrossPoint device with the plugin system.
+(480×800) and any other CrossPoint device with the plugin system.
 
-No server, no account, no cloud, no telemetry: the plugin reads the session
-history that CrossPoint already writes to the microSD
-(`/.crosspoint/reading_sessions.jsonl`) and computes everything in the browser
-served by the reader's own WebUI.
+No server, no account, no cloud, no telemetry. Everything is computed from the
+session log that CrossPoint already writes to the microSD
+(`/.crosspoint/reading_sessions.jsonl`).
 
 <p align="center">
-  <img src="docs/screenshots/dashboard-mobile-en.png" alt="Reading Stats dashboard on mobile (English)" width="300">
-  <img src="docs/screenshots/dashboard-desktop-en.png" alt="Reading Stats dashboard on desktop (English)" width="520">
+  <img src="docs/screenshots/app-overview-en.png" alt="Reading Stats native app — Overview (English)" width="240">
+  <img src="docs/screenshots/app-calendar-en.png" alt="Reading Stats native app — Calendar (English)" width="240">
+  <img src="docs/screenshots/app-books-en.png" alt="Reading Stats native app — Books (English)" width="240">
 </p>
-<p align="center"><em>Repository screenshots use synthetic demo data and the English interface.</em></p>
+<p align="center"><em>Native Dessen app on BOOX Picco (480×800), English UI, real session log.</em></p>
 
 ## Features
 
-- **Overview** — total reading time, today's time with optional daily goal,
-  current streak and longest streak, books started/finished, average per active
-  day, last 7 days, best day and best session.
-- **Daily & calendar** — 30-day bar chart and a 20-week Monday-first heatmap,
-  both tappable for a day-by-day detail (duration, sessions, book titles).
-- **Monthly history** — chronological monthly totals with sessions and active
-  days.
-- **Time patterns** — reading time by hour of day and by weekday.
-- **Books** — started/finished counts, per-book time, sessions, progress bar and
-  last-read date, sortable by time, recency, progress or title.
-- **Achievements** — 15 milestones for hours read, finished books, streaks and
-  long sessions.
-- **Recent sessions** — latest 8 sessions with date, duration and progress.
-- **Complete CSV export** — summary, daily rows, monthly rows, books and
-  **all** sessions (not just the visible ones).
-- **On-device dashboard from the plugin menu (offline)** — open **Home → Plugins →
-  Reading Stats (Offline)** to read a paged dashboard directly on the e-ink screen
-  in your reader font, with bold headings and a **clean minimal layout** by
-  default: total time, today + goal, streak, books with progress, last 14 days,
-  achievements and recent sessions. A **Full** style is selectable in the WebUI.
-  The plugin writes it automatically into its local `README.md` whenever you open
-  the WebUI dashboard; it then stays readable offline with no browser and no
-  Wi-Fi. (The firmware plugin API does not support custom dynamic drawing on the
-  e-ink screen; the native plugin text viewer is the on-device surface.)
-- **Bilingual IT/EN** — automatic browser-language detection plus a manual
-  IT/EN toggle; preference kept in `localStorage`.
-- **Privacy** — zero outbound requests. No `http://`/`https://` URLs in runtime
-  code; all data stays on the device and in the browser tab.
-- **No dependencies** — plain vanilla JS, CSS and a UMD core that also runs in
-  Node for tests.
+### Native on-device app (Dessen)
+
+On CrossPoint builds with the **Dessen** runtime enabled (latest `develop` and
+next releases), opening **Home → Plugins → Reading Stats (Offline)** runs the
+bundled native `app.bin`:
+
+- **Overview** — total reading time, active days and sessions, today, current
+  streak and longest streak, books started/finished, daily average, current-week
+  bar chart (Mon–Sun) and time-of-day distribution with peak hour.
+- **Calendar** — 20-week Monday-first reading heatmap with month labels and
+  tappable day detail, this-week/this-month totals, active days, longest streak
+  and a by-weekday chart.
+- **Books** — all-history started/finished counts plus the 16 most recently read
+  books with total time, sessions, furthest progress and progress bars, paged
+  with touch buttons or Prev/Next keys.
+- **Touch and buttons** — tap tabs, swipe left/right to change tab, `Confirm`
+  cycles tabs, `Prev`/`Next` page on Books. Back exits to the plugin list.
+- **Offline and instant** — reads the session log directly on the device at
+  launch; no WebUI, browser or Wi-Fi needed. English/Italian labels follow the
+  reader's UI language.
+
+### Web dashboard (WebUI)
+
+The browser dashboard remains available under **Plugins → Reading Stats
+(Offline)** in the reader's WebUI:
+
+- total time, daily goal, current/longest streak, per-book progress;
+- 30-day chart, 20-week heatmap, monthly history, time-of-day and weekday
+  distribution, 15 achievements, recent sessions and tappable day details;
+- complete CSV export and an optional offline 480×800 summary image;
+- bilingual IT/EN UI with automatic detection and manual toggle.
+
+<p align="center">
+  <img src="docs/screenshots/dashboard-mobile-en.png" alt="Reading Stats web dashboard on mobile (English)" width="300">
+  <img src="docs/screenshots/dashboard-desktop-en.png" alt="Reading Stats web dashboard on desktop (English)" width="520">
+</p>
+<p align="center"><em>Web dashboard with synthetic demo data.</em></p>
+
+On older CrossPoint builds without Dessen, the plugin falls back to the
+on-device README dashboard written by the WebUI (or paged plain text from the
+plugin menu). The native Dessen app takes precedence whenever `app.bin` can run.
 
 ## Install
 
-### From Plugin Hub (recommended, after release)
+### From Plugin Hub
 
 1. On the reader enable **Settings → Connectivity → Plugins**.
-2. Open **Home → Plugins → Plugin Hub**, find **Reading Stats (Offline)** in
-   Community Plugins and install it.
-3. Open **File Transfer → Join Network** (or **Create Hotspot** for a fully
-   offline local network), open the reader's WebUI in a browser and go to
-   **Plugins → Reading Stats (Offline)**.
+2. Open **Home → Plugins → Plugin Hub** and find **Reading Stats (Offline)** in
+   Community Plugins; install or update it.
+3. Open it from **Home → Plugins → Reading Stats (Offline)**.
+   - With Dessen-enabled firmware: the native app starts immediately.
+   - Otherwise: use the WebUI dashboard and the README fallback.
 
 ### Manual installation
 
 Copy the payload folder `reading-stats.crosspoint-plugin/` to
-`/.crosspoint/plugins/reading-stats/` on the microSD (or `/plugins/reading-stats/`).
-The folder name and `manifest.json → name` must be `reading-stats`.
-Enable plugins in Settings and open the dashboard from the WebUI **Plugins**
-page.
+`/.crosspoint/plugins/reading-stats/` on the microSD (or
+`/plugins/reading-stats/`). The folder name and `manifest.json → name` must be
+`reading-stats`. Enable plugins in Settings.
+
+The native app needs a CrossPoint build with `CROSSPOINT_DESSEN_APPS=1` (on
+latest `develop`). Without it, `app.bin` is ignored and the plugin still works
+as a WebUI dashboard with README fallback.
 
 ## How it works
 
-- **Data source:** `/.crosspoint/reading_sessions.jsonl` on the microSD,
-  downloaded through the local WebUI endpoint `/download?path=...`.
-  CrossPoint records a session when at least 10 active seconds and a forward
-  page turn happen; `from`/`to` are whole-book progress in basis points
-  (`0..10000`). The firmware does not store page counts, so the plugin reports
-  time and progress, not a synthetic page count.
-- **Language:** the interface detects the browser language (`it` vs other →
-  English) and exposes an **IT/EN** toggle. The generated BMP and CSV follow the
-  selected language.
-- **Offline:** the plugin is browser-side and works inside the reader's local
-  WebUI, including in **Create Hotspot** mode with no Internet connection. The
-  on-device dashboard is written into the plugin's `README.md` and displayed by
-  the reader's native plugin text viewer (reader font, bold headings, paged);
-  it is readable on the Picco with no browser and no connection. The firmware
-  plugin API has no custom dynamic e-ink screen, so this native text dashboard is
-  the plugin-menu interface; open the local dashboard once after new reading
-  sessions to refresh it automatically.
-- **Storage:** only `localStorage` preferences (language, daily goal, book sort).
-  No data is uploaded anywhere.
+- **Source:** `/.crosspoint/reading_sessions.jsonl` on the microSD. The Dessen
+  app streams it with ranged reads in two passes (all-history counts, recent
+  books, calendar days, hourly histogram); it never modifies the log.
+- **Privacy:** zero outbound requests, no accounts, no telemetry. The runtime
+  `plugin.js`/`core.js` contain no external URLs. The Dessen app declares no
+  network usage and only reads the session log.
+- **Storage:** WebUI preferences only in browser `localStorage` (language,
+  daily goal, book sort). The app keeps no settings or cache.
+- **Missing clock / future sessions:** without a valid clock the Today card shows
+  `--` and "Clock unavailable"; future-dated sessions are ignored when the clock
+  is valid.
+- **No page counts:** the firmware log stores time and progress, not page turns,
+  so the plugin reports time, sessions and progress.
 
 ## Repository layout
 
 ```text
-reading-stats.crosspoint-plugin/
+.
 ├── .github/workflows/ci.yml
+├── app/
+│   ├── app.c                       Dessen C app source
+│   ├── app.json                    Dessen store metadata
+│   └── README.md                   app build/test notes
 ├── docs/screenshots/
 ├── tests/
+│   ├── app.scenarios               Dessen screen walks
+│   ├── golden/reading_stats/       screen-test goldens (480×800)
+│   ├── fixtures/reading-log*       synthetic session logs for screen tests
 │   ├── core.test.js
 │   └── fixtures/reading_sessions.jsonl
-├── tools/validate.mjs
+├── tools/
+│   ├── build-dessen-app.sh         build app.bin (RISC-V GCC + dessen SDK)
+│   ├── test-dessen-app.sh          build + dsn screen tests
+│   └── validate.mjs
 ├── README.md
 ├── LICENSE
 ├── CHANGELOG.md
 ├── package.json
 └── reading-stats.crosspoint-plugin/   ← installable Plugin Hub payload
     ├── manifest.json
+    ├── app.bin                     native Dessen app
     ├── plugin.js
     ├── core.js
     ├── style.css
@@ -113,46 +132,50 @@ reading-stats.crosspoint-plugin/
 ```
 
 Only the direct-child `reading-stats.crosspoint-plugin/` directory is installed
-by Plugin Hub; tests, tooling, screenshots and repository docs stay outside the
-payload.
+by Plugin Hub; tests, app source and tooling stay outside the payload.
 
 ## Development
 
-Requires Node.js 18+ (no npm dependencies to install):
+Web/plugin checks (Node.js 18+, no npm dependencies):
 
 ```bash
 npm test          # unit tests for the statistics core
-npm run validate  # check Plugin Hub layout, manifest, files and privacy rules
+npm run validate  # Plugin Hub layout, manifest, app.bin header, privacy checks
 npm run check     # both
 ```
 
-`core.js` is a UMD module: it attaches `ReadingStatsCore` in the browser and
-exports the same API via `module.exports` in Node. The fixture under
-`tests/fixtures/` contains only synthetic reading sessions (no personal data).
+Native Dessen app:
+
+```bash
+tools/build-dessen-app.sh   # RISC-V GCC + pinned dessen SDK -> payload app.bin
+tools/test-dessen-app.sh    # rebuild + dsn screen tests (goldens, 3 sizes)
+```
+
+`tools/build-dessen-app.sh` finds `riscv32-esp-elf-gcc`,
+`riscv64-unknown-elf-gcc` or `riscv32-unknown-elf-gcc`, or honours
+`RISCV_PREFIX`. It clones the pinned dessen commit into `.cache/dessen` unless
+`DESSEN_SDK` points at a checkout. `tools/test-dessen-app.sh` needs the `dsn`
+CLI (`curl -fsSL https://raw.githubusercontent.com/Free-Ink/dessen-cli/main/install.sh | sh`).
+The app is built for dessen API v1 / RV32IM and requests ~44 KB of guest memory
+with an 8 KB stack.
 
 ## Publishing to Plugin Hub
 
-This repository already follows the
+This repository follows the
 [Plugin Hub standalone-repository contract](https://github.com/crosspoint-reader/crosspoint-plugin-hub/blob/main/PLUGIN_HUB_CONTRACT.md):
 
 - one public GitHub repository per plugin;
 - one direct-child payload directory named `reading-stats.crosspoint-plugin/`;
 - payload stem equals `manifest.json → name` (`reading-stats`);
-- explicit `manifest.json → files` list with every runtime file;
+- explicit `manifest.json → files` list with every runtime file (including
+  `app.bin`);
 - `compatibility` metadata for `crosspoint` / plugin API 1;
-- stable three-part version `1.0.0` in `manifest.json`.
+- stable three-part version in `manifest.json`.
 
-To publish:
-
-1. Push this repository publicly (suggested name:
-   `reading-stats.crosspoint-plugin`).
-2. Add the GitHub topic **`crosspoint-plugin`**.
-3. Create a non-draft, non-prerelease GitHub Release with tag **`v1.0.0`**
-   matching `manifest.json → version`.
-4. Wait for the scheduled Plugin Hub catalog refresh (every 3 hours) or ask a
-   maintainer to trigger it.
-
-No Plugin Hub pull request is required.
+To publish: push the repository, add the **`crosspoint-plugin`** topic, create a
+non-draft GitHub Release matching `manifest.json → version` (for example
+`v1.3.0`), and wait for the scheduled Plugin Hub catalog refresh. No Plugin Hub
+pull request is required.
 
 ## License
 

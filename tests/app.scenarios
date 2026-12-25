@@ -1,0 +1,31 @@
+# Reading Statistics Dessen app screen walks.
+# Fixed dessen test clock: 2025-11-24 16:00 UTC (Monday).
+# The log fixture spans Nov 14..24 2025: 5 sessions, 2h total, 3 books (1 finished).
+app = reading_stats
+board = both
+sizes = 480x800 800x480 1448x1072
+standards = taps actions
+
+walk overview fs=fixtures/reading-log sizes=480x800 expect="Total reading time" :
+check "Total reading time" above "Today"
+check "Today" above "This week"
+check "This week" above "Reading by hour"
+walk overview-all fs=fixtures/reading-log expect="Total reading time" :
+walk calendar fs=fixtures/reading-log expect="Active days" : @Calendar
+check "Active days" above "This month"
+check "This month" in one row with "Longest streak"
+check "By weekday" below "This month"
+walk books fs=fixtures/reading-log expect="Dune" : @Books
+check "Dune" above "Neuromancer"
+check "Neuromancer" above "The Left Hand of Darkness"
+check "Finished - 20m - 1 session" below "Neuromancer"
+walk confirm-cycles fs=fixtures/reading-log expect="Dune" : c c
+walk books-pager fs=fixtures/reading-log-many sizes=480x800 expect="Page 1 of 2" : @Books
+walk books-pager-next fs=fixtures/reading-log-many sizes=480x800 expect="Page 2 of 2" : @Books n
+check "Book 7" above "Book 8"
+check "Book 10" below "Book 7"
+walk books-pager-tap fs=fixtures/reading-log-many sizes=480x800 expect="Page 2 of 2" : @Books @Next
+walk books-pager-back fs=fixtures/reading-log-many sizes=480x800 expect="Page 1 of 2" : @Books n @Previous
+walk empty fs=empty expect="No reading sessions yet" :
+walk no-storage expect="newer firmware" :
+walk leave fs=fixtures/reading-log : b

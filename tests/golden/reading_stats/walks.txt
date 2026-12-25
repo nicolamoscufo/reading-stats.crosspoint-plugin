@@ -1,0 +1,12 @@
+overview overview waiting
+overview-all overview waiting
+calendar calendar waiting
+books books waiting
+confirm-cycles books waiting
+books-pager books-pager waiting
+books-pager-next books-pager-next waiting
+books-pager-tap books-pager-next waiting
+books-pager-back books-pager waiting
+empty empty waiting
+no-storage no-storage waiting
+leave overview [exit 0]
